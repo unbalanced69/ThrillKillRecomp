@@ -4,7 +4,7 @@
 [game]
 name = "Thrill Kill"
 id = "SLUS-00752"
-players = 2
+players = 4             # 3-4 players through an SCPH-1070 multitap in Port 1
 exe = "disc/SLUS_007.52"
 disc = "disc/game.cue"
 load_address = "0x801A0000"
@@ -45,6 +45,12 @@ aspect_ratio = "4:3"
 
 [controller]
 default_mode = "digital"
+# Thrill Kill takes up to four players on a multitap (SCPH-1070). With three or
+# more seats live the runtime plugs one into console Port 1 once GAME.EXE runs:
+# players 1-4 are the four tap seats. The launcher Multitap toggle can turn it
+# off (two players, no tap).
+multitap = true
+multitap_port = 1
 
 # Online mount gate: digests + track count + optional TOC fingerprint
 # (see docs/NETPLAY.md).

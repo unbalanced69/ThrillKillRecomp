@@ -21,6 +21,7 @@ copy of the game.
 | Kill-move code overlays (`KILLS/*/K*.BIN`) | load and run on the runtime's interpreter; not yet compiled ahead of time |
 | Memory card saves | not yet tested |
 | 100,000-frame unattended soak (idle after the warning screen) | passes: no unknown dispatch, no unsupported instruction, no silent CD reads |
+| 3-4 players (Multitap in Port 1, Versus / Team modes) | 4 human fighters join and fight in scripted tests |
 | Widescreen / ultrawide (16:9, 21:9, 32:9, fit to window) | fights render wider in scripted tests; menus and FMV stay 4:3; off by default |
 | Fullscreen | Alt+Enter / Ctrl+F (F11 not bound yet) |
 | Platforms | Windows 10/11 x64 only so far; Linux / Steam Deck not attempted |
@@ -39,7 +40,8 @@ How the code runs:
 
 Known gaps: memory card saves untested, audio not compared against a
 reference, saves stored beside the exe rather than in `%APPDATA%`, F11 not
-bound, multitap (3-4 human players) untested.
+bound, 3-4 players tested only with scripted input (not yet with four real
+gamepads).
 
 ## Requirements (Windows 10/11 x64)
 
@@ -106,6 +108,22 @@ Keyboard (rebind in the launcher's Controls page or `build-release\keybinds.ini`
 Gamepads are picked up through SDL's game-controller database (Xbox,
 DualShock/DualSense, Switch Pro and others) and map by position.
 
+### Up to four players
+
+Thrill Kill supports four players through the PlayStation Multitap
+(SCPH-1070), and the build plugs a virtual one into console Port 1 when the
+game starts. Players 1-4 are the four multitap seats: connect up to four
+gamepads, and the launcher's Controls page assigns them to players 1-4. Choose
+**Versus Mode** (or Team Mode) on the title screen. At character select, each
+extra player presses X to join, picks a fighter and presses X to confirm.
+Arcade Mode is one human against computer opponents.
+
+Every keyboard player starts with the same keys. To share one keyboard,
+give each player different keys in the launcher's Controls page. Turning off
+the launcher's Multitap toggle goes back to two players without a multitap.
+Multitap seats act as digital pads, so use the d-pad (analog sticks are not
+read on them).
+
 | Action | Key |
 | --- | --- |
 | Fullscreen | Alt+Enter or Ctrl+F |
@@ -132,7 +150,7 @@ Runtime command-line options (pass through `ThrillKill.ps1`):
 | `--headless` | no window and no presenter (cannot be combined with the capture options) |
 | `--capture-out <dir> --capture-every N --exit-at-frame N` | unattended run in a hidden window: write frames as PNG (`--capture-format ppm` for PPM) and exit |
 | `--capture-wav <file>` | record the audio output |
-| `--input-script <file>` | scripted input: lines of `<frame> BUTTON+BUTTON`, `-` releases |
+| `--input-script <file>` | scripted input: lines of `<frame> [N:]BUTTON+BUTTON` (`N` = player 1-4, default 1), `-` releases |
 
 `scripts\playthrough.ps1 -Out work\run1 -Frames 6000 [-InputScript <file>] [-Wav]`
 wraps the capture options for debugging runs and leaves

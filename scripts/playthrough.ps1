@@ -6,9 +6,10 @@
 #   ... -InputScript work\menu.txt -CaptureEvery 300 -Wav
 #
 # Input script format (one event per line; "-" releases all buttons):
-#   # frame buttons
+#   # frame [seat:]buttons   (seat 1-4, default 1)
 #   2700 START
 #   2706 -
+#   3600 3:CROSS
 # Outputs in -Out: frame_NNNNNN.png, stdout.txt, stderr.txt,
 # psx_last_run_report.json (dispatch misses, interp blocks, CD reads), audio.wav.
 # Everything written there is derived from the game: keep it under work/ (gitignored).

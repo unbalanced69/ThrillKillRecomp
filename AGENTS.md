@@ -80,6 +80,19 @@ maintainer paths). Treat it as background on the framework's design.
   With the mod off, frames must be byte-identical to an earlier run at the
   same `-CaptureSize`. Reset `state.toml` afterwards.
 
+## Four players (multitap)
+
+- `game.toml`: `[game] players = 4`, `[controller] multitap = true`,
+  `multitap_port = 1`. `CMakeLists.txt`: `MAX_PLAYERS 5` (one SCPH-1070 in
+  Port 1 = seats 1-4, plus the Port 2 pad). The runtime arms the tap once
+  GAME.EXE runs (three or more offline seats).
+- Input scripts drive any seat: `3600 3:CROSS`. Seats 3+ are framework
+  support on `feature/thrill-kill-support` (`psx_capture_input_seat`).
+- `work/menu_vs4.txt`-style path to a 4-human fight: title -> DOWN (Versus)
+  -> X; character select is up by about frame 3450; seats 2-4 press X to join,
+  each moves to a different fighter, all confirm; X through arena select. A
+  4-fighter Versus match runs by frame 6300.
+
 ## Environment (Windows)
 
 - Toolchain: RetroPorting `cmake-clang-v1` at `%USERPROFILE%\retcomm-toolchain`

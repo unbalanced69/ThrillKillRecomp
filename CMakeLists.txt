@@ -44,7 +44,8 @@ psxrecomp_add_game_runtime(psx-runtime
     # ENABLE_SETUP_WIZARD
     WINDOW_TITLE "Thrill Kill"
     DEFAULT_GAME_CONFIG_PATH "game.toml"
-    MAX_PLAYERS 2
+    # One SCPH-1070 in Port 1 (seats 1-4) + the pad in Port 2 (seat 5, unused).
+    MAX_PLAYERS 5
     # LAUNCHER_BOXART "${CMAKE_CURRENT_SOURCE_DIR}/launcher_assets/img/boxart.tga"
     APP_ICON "${CMAKE_CURRENT_SOURCE_DIR}/assets/psxrecomp.ico"
     # Committed game C (psxrecomp_cli.py generate; git add generated). Release
