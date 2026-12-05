@@ -133,7 +133,7 @@ $aot = Join-Path $Root "work\aot"
 New-Item -ItemType Directory -Force $aot | Out-Null
 $rec = Join-Path $Root "build-recompiler\psxrecomp-game.exe"
 Run $Python @("-E", "-s", "$Fw\tools\aot_overlay_spike\extract_generic.py", "--game-toml", (Join-Path $Root "game.toml"),
-    "--recompiler", $rec, "--out", "$aot\disc-records.json", "--tmp", "$aot\extraction")
+    "--recompiler", $rec, "--disc", $CueAbs, "--out", "$aot\disc-records.json", "--tmp", "$aot\extraction")
 $flavor = (Get-Content (Join-Path $BuildDir "psxrecomp_overlay_flavor-psx-runtime.txt") -TotalCount 1).Trim()
 # Exit code 2 = some supplementary fragment batches failed; the main shards
 # still build and the rest stays interpreted. Anything else is fatal.

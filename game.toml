@@ -52,3 +52,24 @@ default_mode = "digital"
 require_cue = true
 required_tracks = 14
 required_disc_fp = "98e8237ccea6a85b5881eb496cd5e3a70cf068324ad21aba97fa38bd18c3ebe1"
+
+[widescreen]
+# Fully 3D fights with no sprite-tag helper: a frame that projects vertices
+# through the GTE is gameplay (native-wide); a frame that projects none
+# (warning screen, logos, FMV, 2D menus) stays 4:3. The view only widens when
+# the tk.enhancement.widescreen mod is enabled.
+gte_game_mode = true
+
+[widescreen.cull]
+# GAME.EXE's three triangle renderers (0x80076954, 0x80076C7C, 0x800784A0)
+# reject a polygon when all three vertices sit past the left or right edge of
+# a +-(screen width / 2) box: (SX << 16) against W << 15, W loaded from
+# 0x8009F7A8. Each polygon owns a preallocated packet (the packet pointer
+# advances whether or not it is drawn), so keeping off-screen polygons cannot
+# overflow a primitive list; the GPU clips them. Not taken only while the view
+# is widened; identity at 4:3. Two loops (main + tail) x two edges each.
+branch_keep_sites = [
+  "0x80076A60", "0x80076A8C", "0x80076B94", "0x80076BBC",   # renderer 1
+  "0x80076D84", "0x80076DB0", "0x80076EB8", "0x80076EE0",   # renderer 2
+  "0x800785AC", "0x800785D8", "0x800786E0", "0x80078708",   # renderer 3
+]

@@ -19,6 +19,7 @@ param(
     [int]$CaptureEvery = 300,
     [string]$InputScript,
     [switch]$Wav,
+    [string]$CaptureSize,     # e.g. 1120x480 for 21:9, 1706x480 for 32:9 (widescreen mod)
 
     [string]$Disc
 )
@@ -44,6 +45,7 @@ if ($InputScript) {
     Copy-Item $InputScript (Join-Path $OutAbs 'input.txt') -Force
     $argList += @('--input-script', "`"$(Join-Path $OutAbs 'input.txt')`"")
 }
+if ($CaptureSize) { $argList += @('--capture-size', $CaptureSize) }
 if ($Wav) { $argList += @('--capture-wav', "`"$(Join-Path $OutAbs 'audio.wav')`"") }
 
 $sw = [Diagnostics.Stopwatch]::StartNew()

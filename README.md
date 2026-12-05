@@ -21,6 +21,7 @@ copy of the game.
 | Kill-move code overlays (`KILLS/*/K*.BIN`) | load and run on the runtime's interpreter; not yet compiled ahead of time |
 | Memory card saves | not yet tested |
 | 100,000-frame unattended soak (idle after the warning screen) | passes: no unknown dispatch, no unsupported instruction, no silent CD reads |
+| Widescreen / ultrawide (16:9, 21:9, 32:9, fit to window) | fights render wider in scripted tests; menus and FMV stay 4:3; off by default |
 | Fullscreen | Alt+Enter / Ctrl+F (F11 not bound yet) |
 | Platforms | Windows 10/11 x64 only so far; Linux / Steam Deck not attempted |
 
@@ -140,6 +141,16 @@ the output folder.
 
 Volume, internal resolution, filtering and similar settings live in the
 launcher and persist in `settings.toml` beside the executable.
+
+### Widescreen and ultrawide
+
+Turn on **Widescreen / Ultrawide** in the launcher's mods page (group
+Display, marked experimental) and pick an aspect: `16:9`, `21:9` (default),
+`32:9`, or `fit` (follows the window shape). Fights are rendered with a wider
+field of view, not stretched. The warning screen, menus, character select and
+movies stay 4:3 with side bars. At 32:9 the edges of some arenas fade to
+black, because the game never built scenery that far out. With the mod off
+the game renders exactly as the original (checked frame by frame).
 
 ## Contributing
 

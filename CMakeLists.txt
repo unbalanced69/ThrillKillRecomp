@@ -53,6 +53,8 @@ psxrecomp_add_game_runtime(psx-runtime
     GEN_MARKER "generated/SLUS_007.52_dispatch.c"
     GEN_FULL_GLOB "generated/SLUS_007.52_full_*.c"
     CODEGEN_SETUP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/codegen_setup.c"
+    # Trusted title plugins (mods/preloaded/packages selects them by id).
+    EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/tk_widescreen.c"
 )
 
 # Stage runtime configs next to the exe for direct build/ launches. Only copy

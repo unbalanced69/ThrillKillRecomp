@@ -59,6 +59,27 @@ maintainer paths). Treat it as background on the framework's design.
 | `disc/`, `generated/`, `build-*/`, `work/` | local only, gitignored |
 | `work/NOTES.md` | running notes (local) |
 
+## Widescreen
+
+- Mod package `mods/preloaded/packages/tk.enhancement.widescreen/` (option
+  `aspect`), trusted plugin `src/tk_widescreen.c` (linked through
+  `EXTRAS_SOURCES` in `CMakeLists.txt`). It sets the runtime's fixed or
+  adaptive display aspect.
+- `game.toml [widescreen] gte_game_mode = true`: only frames that project
+  through the GTE widen, so 2D screens stay 4:3.
+- `game.toml [widescreen.cull] branch_keep_sites`: GAME.EXE's three triangle
+  renderers (0x80076954, 0x80076C7C, 0x800784A0) reject a polygon whose three
+  vertices are all past +-W/2 (`(SX << 16)` against `W << 15`, W from
+  0x8009F7A8), in a main loop and a tail, left and right: 12 branches. The
+  branches are not taken while widened. Each polygon owns a preallocated
+  packet, so keeping off-screen ones cannot overflow a list.
+- Changing cull sites changes the overlay-cache identity: rerun `setup.ps1`
+  (it regenerates and recompiles GAME.EXE into a new cache folder).
+- Check: capture with `playthrough.ps1 -CaptureSize 1120x480` (21:9) or
+  `1706x480` (32:9) with the mod enabled in `build-release\mods\state.toml`.
+  With the mod off, frames must be byte-identical to an earlier run at the
+  same `-CaptureSize`. Reset `state.toml` afterwards.
+
 ## Environment (Windows)
 
 - Toolchain: RetroPorting `cmake-clang-v1` at `%USERPROFILE%\retcomm-toolchain`
