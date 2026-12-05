@@ -1,6 +1,6 @@
 [submodule "psxrecomp"]
 	path = psxrecomp
-	url = https://github.com/Blake20039/psxrecomp.git
+	url = https://github.com/unbalanced69/psxrecomp.git
 	branch = feature/thrill-kill-support
 [submodule "recomp-ui"]
 	path = recomp-ui
