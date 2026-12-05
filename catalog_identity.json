@@ -1,0 +1,46 @@
+{
+  "format_version": 1,
+  "game": {
+    "name": "Thrill Kill",
+    "id": "SLUS-00752",
+    "boot_exe": "SLUS_007.52"
+  },
+  "marketing": {
+    "description": "",
+    "publisher": "",
+    "year": "",
+    "region": "USA",
+    "players": 2
+  },
+  "rom_identity": {
+    "cue_name": "pr-tku.cue",
+    "bin_name": "pr-tku.bin",
+    "track_counts": [
+      14
+    ],
+    "require_cue": true,
+    "data_track": {
+      "size": 625982448,
+      "md5": "594e12b76c2cc5fa660ba7744cddd497",
+      "sha1": "413bc43ac24740ff17d96a64be7d16a79b909a5a",
+      "crc32": "b8dfe35c"
+    },
+    "disc_fp": "98e8237ccea6a85b5881eb496cd5e3a70cf068324ad21aba97fa38bd18c3ebe1"
+  },
+  "exe": {
+    "load_address": "0x801A0000",
+    "entry_pc": "0x801B1F34",
+    "text_size": "0x00047000",
+    "stack_base": "0x801FFFF0"
+  },
+  "seeds": {
+    "count": 505,
+    "source": "boot_exe_jal"
+  },
+  "warnings": [],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

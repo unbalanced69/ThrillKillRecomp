@@ -1,0 +1,93 @@
+# AGENTS.md — working on Thrill Kill Recompiled
+
+Instructions for coding agents (and humans) working in this repository. Read
+this before changing anything. `README.md` is the player/builder guide.
+
+## What this is
+
+A native Windows build of *Thrill Kill* (PlayStation, USA, SLUS-00752), made
+by statically recompiling the game's MIPS code to C with
+[psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) (scaffold-style
+framework, formerly `mstan/psxrecomp`; PolyForm Noncommercial 1.0.0) and
+linking it against the framework's hardware runtime. It is not an emulator.
+
+## Hard rules
+
+1. **No game data in git, ever.** No disc images, extracted executables or
+   overlays, BIOS dumps, generated C, overlay caches/captures, screenshots,
+   audio or RAM dumps. `.gitignore` and the pre-commit hook
+   (`scripts/hooks/pre-commit`, installed by `scripts/install-hooks.ps1`)
+   enforce this by path, extension, size (>2 MB) and content. Never bypass it.
+2. **Never hand-edit `generated/`** (or the overlay cache). Fix the seed list,
+   `game.toml`, the recompiler or the runtime, then regenerate.
+3. **Framework fixes go in the framework**, on branch
+   `feature/thrill-kill-support` of the `psxrecomp/` submodule (branched from
+   `feature/hooters-road-trip-support`). Commit and push the framework first,
+   then commit the new submodule pointer here. Small, focused commits.
+4. **Cap build parallelism.** About one job per 4 GB of RAM (`-j7` on the
+   31 GB dev machine; scripts read `JOBS`). A compiler dying with no message
+   means out of memory. After every build, check no `clang`/`ninja`/`cmake`
+   processes are left running.
+5. **Ask the owner before** committing, pushing, creating remotes, or anything
+   else hard to undo.
+
+`psxrecomp/CLAUDE.md` describes upstream's internal process (oracle tooling,
+maintainer paths). Treat it as background on the framework's design.
+
+## The disc
+
+| File | What |
+| --- | --- |
+| `SLUS_007.52` | boot program (SYSTEM.CNF BOOT). PS-X EXE, load 0x801A0000, entry 0x801B1F34, 0x47000 bytes. Shows the warning screen, then starts GAME.EXE. Recompiled at build time (`game.toml [game]`). |
+| `GAME.EXE` | main game. PS-X EXE, load 0x80010000, entry 0x800665E0, 0x8F800 bytes. Loaded at run time; compiled ahead of time into `build-release/cache/` by `setup.ps1` (extract_generic + compile_overlays). |
+| `PSXDATA/KILLS/<char>/K*.BIN` | 11 kill-move code overlays (word 0 = id, then code or a jump table; targets around 0x800EE000-0x800EF800). Interpreted today. |
+| `PSXDATA/...` | models (`.DTA`), animation (`.ROT`), cameras (`.TOD`), sound banks (`.VB/.VH`), FMV (`.STR`), stills (`.PSX`). 13 CD-DA music tracks. |
+
+## Layout
+
+| Path | What |
+| --- | --- |
+| `psxrecomp/` | framework submodule |
+| `recomp-ui/` | launcher UI submodule |
+| `game.toml` | game config (serial, boot EXE, addresses, disc digests) |
+| `seeds/ghidra_funcs.txt` | function seeds for SLUS_007.52 (505 from the JAL scan) |
+| `scripts/setup.ps1` | one command: emitters, verify disc, extract, generate, build, AOT GAME.EXE |
+| `scripts/extract_disc.py` | ISO9660 walker: boot EXE, every PS-X EXE, `--extra` patterns |
+| `scripts/playthrough.ps1` | unattended scripted run with captures and run report |
+| `scripts/hooks/pre-commit` | blocks game data |
+| `ThrillKill.ps1` | launcher wrapper |
+| `disc/`, `generated/`, `build-*/`, `work/` | local only, gitignored |
+| `work/NOTES.md` | running notes (local) |
+
+## Environment (Windows)
+
+- Toolchain: RetroPorting `cmake-clang-v1` at `%USERPROFILE%\retcomm-toolchain`
+  (clang 22, CMake, Ninja, Python 3.12, SDL3), `bin` first on `PATH`. Its
+  Python is the one to use: `python3` on this machine is the Store stub.
+- The game exe is a GUI-subsystem program: use `Start-Process -Wait`.
+- `psxrecomp/tools/debug_client.py` needs its own folder on `sys.path`: run it
+  with `python -E -s`, not `-I`.
+
+## Debugging
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\playthrough.ps1 -Out work\run1 -Frames 6000 -InputScript work\menu.txt -Wav
+```
+
+A path into a fight: `600 CROSS+SQUARE` (warning screen), `1500 START`,
+`2100 START`, then CROSS taps every 600 frames from 2700; a 4-fighter match
+is running by frame 6000. Do not pass `--headless` with capture options (the
+runtime refuses it; capture runs already use a hidden window).
+
+Check `psx_last_run_report.json`: `unknown_dispatch_tail.total`,
+`segment_misses.total`, `interp_unsupported`, `interp_detail.interpreter`
+(`insns_run`: large means GAME.EXE is not using the native cache),
+`cdrom.silent_reads`. Any unknown dispatch is fatal: fix it first.
+
+Live inspection: enable the debug server for a run by writing
+`build-release\mods\state.toml` with the `psx.integration.debug-server`
+package/feature (format_version 2), then
+`python -E -s psxrecomp\tools\debug_client.py <cmd> key=value` on port 4370
+(`gcp_ring key=fn top=20`, `read_ram`, `wtrace_range`/`wtrace_dump`,
+`cdrom_trace_dump`, `gpu_state`, `dispatch_stats`, `dirty_ram_stats per_pc=1`).
+Put `state.toml` back to `format_version = 2` alone afterwards.
