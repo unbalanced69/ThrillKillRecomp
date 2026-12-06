@@ -25,7 +25,7 @@ copy of the game.
 | Unlock Everything cheat (fighters, arenas, endings) | hidden fighters and all arenas selectable in scripted tests; off by default |
 | Widescreen / ultrawide (16:9, 21:9, 32:9, fit to window) | fights render wider in scripted tests; menus and FMV stay 4:3; off by default |
 | Fullscreen | Alt+Enter / Ctrl+F (F11 not bound yet) |
-| Online play: LAN / Direct IP, also over Tailscale or Radmin VPN (2 players) | works: played online by the owner; peers also stay in exact lockstep in a loopback test |
+| Online play: LAN / Direct IP, also over Tailscale or Radmin VPN (2 players) | works: played online by the owner; delay-sync by default for smooth play; peers stay in exact lockstep in a loopback test with simulated 60 ms ping |
 | Platforms | Windows 10/11 x64 only so far; Linux / Steam Deck not attempted |
 
 How the code runs:
@@ -158,6 +158,19 @@ and a disc that passes `setup.ps1`'s checksum check.
    (`192.168.x.x`), the Tailscale address (`100.x.x.x`) or the Radmin address
    (`26.x.x.x`). The host's UDP port is 7777 by default.
 4. The host starts the match. The host is player 1, the guest is player 2.
+
+**Smoothness.** Rooms start with rollback off ("Disable Rollback" ticked).
+The game then holds a steady input delay sized from the ping between the
+two PCs (5-8 frames for a 20-70 ms ping) and never rewinds, so there are no
+mid-match hitches or corrections. With a high or unstable ping, raise
+**Manual Input Delay** a frame or two until it stays smooth. Rollback can still
+be turned back on in the room. In this build it replays frames on both PCs at
+once, which shows up as stutter on anything but a very good connection.
+
+**Logs.** Started through `ThrillKill.ps1`, every session writes
+`build-release\logs\session-<date>-<time>.log` (network, input delay,
+stalls) and a `-stdout.log` beside it. The newest 10 sessions are kept.
+Include them when reporting a netplay problem.
 
 Over the plain internet without a VPN, the host must forward UDP port 7777 on
 the router to the host PC.

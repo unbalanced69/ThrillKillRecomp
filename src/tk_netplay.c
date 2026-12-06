@@ -16,6 +16,7 @@
  * Every peer must still run the same build: the host profile carries the
  * executable's SHA-256, so different builds never share a match.
  */
+#include "mod_netplay.h"
 #include "mod_plugins.h"
 #include "netplay_host_catalog.h"
 
@@ -57,4 +58,11 @@ static int tk_netplay_host_profiles(const PSXModNetplayHostStartup *in,
 
 PSX_MOD_CONSTRUCTOR(tk_register_netplay_catalog) {
     (void)psx_mod_register_vanilla_host_profiles(tk_netplay_host_profiles);
+    /* New rooms start in delay-sync. Netplay runs GAME.EXE on the
+     * interpreter, so a rollback is a joint pause of both PCs while up to
+     * ~24 frames replay, and rollback auto-delay also retunes D during the
+     * first minute: both read as jitter. Delay-sync holds one input delay
+     * sized from the measured RTT and never replays (see AGENTS.md,
+     * "Netplay smoothness"). Rollback stays one checkbox away. */
+    psx_mod_netplay_set_default_rollback(0);
 }

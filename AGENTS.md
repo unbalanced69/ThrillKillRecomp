@@ -136,6 +136,33 @@ maintainer paths). Treat it as background on the framework's design.
   During netplay, GAME.EXE runs interpreted (`overlays=interpreted`).
 - The owner confirmed online play works (2026-12-05).
 
+### Netplay smoothness
+
+- New launcher rooms start in **delay-sync**, not rollback:
+  `src/tk_netplay.c` calls `psx_mod_netplay_set_default_rollback(0)`
+  (framework API on `feature/thrill-kill-support`, wired to the launcher's
+  `create_default_rollback` hook and the engine-side mode). The host can still
+  untick "Disable Rollback"; the guest follows the host.
+- Why: during netplay GAME.EXE runs interpreted, and a rollback here is an
+  episode both peers enter together (`rb episode` / `rb replay 2688..2712`),
+  a joint pause while up to ~24 frames replay. Rollback auto-delay also
+  retunes D in the first minute (`auto delay 5 -> 8 -> 11 -> 10`). Measured
+  with the relay below at 30 +- 10 ms one way and busy random inputs, 6000
+  frames unpaced: rollback 76 s (3 episodes, 3 delay changes), delay-sync D=8
+  67 s (no replays, no changes), frames and digests identical.
+- Delay-sync auto D (launcher, Manual Input Delay off) is
+  `ceil(RTT_ms * 60 / 1000) + 3`. Too low stalls; too high adds input lag.
+- Logs: `ThrillKill.ps1` saves each session's stderr (netplay, `rbe:` lines)
+  and stdout to `build-release\logs\session-*.log`, keeping 10 sessions
+  (`TK_NO_LOG=1` turns it off). Running the exe directly saves nothing.
+- Check under lag on one PC: a UDP relay that delays each direction and
+  forwards from the port the receiver sends to (Windows needs
+  `SIO_UDP_CONNRESET` off), peers' `--net-peer` pointed at the relay,
+  `PSX_NET_MODE=rollback|delay`, `PSX_NET_DELAY=N`. Compare `live dig`
+  lines and PNGs between peers; count `rb episode`, `delay committed`.
+  `--hidden-window` without capture options runs paced. Release builds compile
+  out `PSX_NET_TEST_INPUT_SEED` (`PSX_NO_DEBUG_TOOLS`).
+
 ## Environment (Windows)
 
 - Toolchain: RetroPorting `cmake-clang-v1` at `%USERPROFILE%\retcomm-toolchain`
