@@ -1,0 +1,37 @@
+format_version = 11
+id = "tk.enhancement.clean-audio"
+version = "1.0.0"
+name = "Clean Audio"
+author = "ThrillKillRecomp"
+description = "Cleaner sound output for Thrill Kill: no clipping crackle, optionally crisper effects."
+resolver = "declarative"
+
+[[target]]
+game_id = "SLUS-00752"
+
+[[feature]]
+id = "clean-audio"
+name = "Clean Audio"
+description = "Stops the crackle when music and hits play at once: the original console mix clips at full volume, this one gives it headroom and evens out the loudest peaks instead. Optionally plays sound effects and voices crisper. Turn it off for the original console sound. Applies from the next start."
+group = "Audio"
+default_enabled = false
+
+[[option]]
+feature = "clean-audio"
+id = "effects"
+label = "Sound effects"
+description = "Sharper keeps the treble the console's filter softens (clearer voices and hits, slightly more hiss). Original keeps the console's softer filter and only removes the clipping."
+type = "choice"
+default = "sharper"
+
+[[option.choice]]
+value = "sharper"
+label = "Sharper"
+
+[[option.choice]]
+value = "original"
+label = "Original filter"
+
+[[plugin]]
+feature = "clean-audio"
+id = "tk.clean-audio"

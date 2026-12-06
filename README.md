@@ -17,7 +17,7 @@ copy of the game.
 | Boot, warning screen, intro FMV (STR/MDEC) | works |
 | Title menu, character select | works, played with a gamepad |
 | Fights (4 fighters, 3D arena, HUD) | works: the player controls their fighter with a gamepad (d-pad or left stick) |
-| Music / sound effects (CD-DA, SPU) | audible in captures; not yet compared against hardware |
+| Music / sound effects (CD-DA, SPU) | audible in captures; not yet compared against hardware. Optional Clean Audio mod removes clipping crackle in fights |
 | Kill-move code overlays (`KILLS/*/K*.BIN`) | load and run on the runtime's interpreter; not yet compiled ahead of time |
 | Memory card saves | not yet tested |
 | 100,000-frame unattended soak (idle after the warning screen) | passes: no unknown dispatch, no unsupported instruction, no silent CD reads |
@@ -218,6 +218,18 @@ The game saves its unlocks to the memory card along with its options, so
 anything unlocked while the cheat is on stays unlocked in that save after you
 turn it off. Use a separate memory card folder (`--memcard-dir`) if you want
 to keep an untouched save.
+
+### Clean Audio
+
+The original console mix clips when the fight music and the hits play at the
+same time, which crackles. Turn on **Clean Audio** in the launcher's mods page
+(group Audio) to mix with headroom instead: the loudest moments are turned
+down smoothly for a fraction of a second rather than chopped off. Its
+**Sound effects** option picks **Sharper** (default: keeps the treble the
+console's filter softens, so voices and hits are clearer, with a little more
+hiss) or **Original filter** (only removes the clipping). It is off by
+default. Turn it off for the exact original console sound. It changes only
+what you hear, not the game, so saves and online play are unaffected.
 
 ### Widescreen and ultrawide
 

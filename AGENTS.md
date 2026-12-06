@@ -97,6 +97,30 @@ maintainer paths). Treat it as background on the framework's design.
   presses wrap to the first arena with the cheat, land on the second
   without (one arena locked).
 
+## Clean Audio
+
+- Mod package `mods/preloaded/packages/tk.enhancement.clean-audio/` (option
+  `effects` = `sharper` | `original`), activation plugin
+  `src/tk_clean_audio.c` (in `EXTRAS_SOURCES`), calling the framework's
+  `psx_mod_set_audio_output_enhance(headroom, cubic)`
+  (`spu_set_output_enhance` in `psxrecomp/runtime/src/spu.c`).
+- Why: the SPU sums CD music, voices and reverb on a 16-bit bus that
+  saturates before main volume. Over a 4-fighter match
+  (`work/fight_audio.txt`, 10800 frames, from 105 s) about 15,000 samples
+  per channel sat at +-32765 in 1,600+ flat-topped runs.
+- headroom: the bus stays 32-bit through main volume, then a stereo-linked
+  look-ahead limiter (64 samples, 0.5 ms attack, 0.2 s release, ceiling
+  30000). The bus reaches about twice full scale on the loudest hits.
+  cubic: Catmull-Rom over the same four decoded samples the Gaussian reads,
+  for the dry output only.
+- Output-only by design: capture buffers, reverb send and work area, pitch
+  modulation and IRQs keep the hardware samples. The float shadow
+  ("Enhanced audio") is skipped while either stage is on.
+- Check: `playthrough.ps1 -Wav` on `work/fight_audio.txt` with
+  `PSX_AUDIO_SHADOW=0`. Mod off: `audio.wav` byte-identical to an earlier
+  run. Mod on: peak below 32767 (no flat tops), captured frames identical to
+  the mod-off run.
+
 ## Four players (multitap)
 
 - `game.toml`: `[game] players = 4`, `[controller] multitap = true`,
