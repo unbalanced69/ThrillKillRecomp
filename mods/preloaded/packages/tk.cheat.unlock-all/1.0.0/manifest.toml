@@ -1,0 +1,21 @@
+format_version = 11
+id = "tk.cheat.unlock-all"
+version = "1.0.0"
+name = "Unlock Everything"
+author = "ThrillKillRecomp"
+description = "Cheat: unlocks every fighter, arena and ending in Thrill Kill."
+resolver = "declarative"
+
+[[target]]
+game_id = "SLUS-00752"
+
+[[feature]]
+id = "unlock-all"
+name = "Unlock Everything"
+description = "Unlocks all fighters (including the hidden Marukka, Judas and Cain), all arenas and all endings, as if every secret had been earned. The game saves its unlocks to the memory card, so anything unlocked while this is on stays unlocked in that save after you turn it off. Off by default."
+group = "Cheats"
+default_enabled = false
+
+[[plugin]]
+feature = "unlock-all"
+id = "tk.unlock-all"

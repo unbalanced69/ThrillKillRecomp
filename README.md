@@ -22,6 +22,7 @@ copy of the game.
 | Memory card saves | not yet tested |
 | 100,000-frame unattended soak (idle after the warning screen) | passes: no unknown dispatch, no unsupported instruction, no silent CD reads |
 | 3-4 players (Multitap in Port 1, Versus / Team modes) | 4 human fighters join and fight in scripted tests |
+| Unlock Everything cheat (fighters, arenas, endings) | hidden fighters and all arenas selectable in scripted tests; off by default |
 | Widescreen / ultrawide (16:9, 21:9, 32:9, fit to window) | fights render wider in scripted tests; menus and FMV stay 4:3; off by default |
 | Fullscreen | Alt+Enter / Ctrl+F (F11 not bound yet) |
 | Platforms | Windows 10/11 x64 only so far; Linux / Steam Deck not attempted |
@@ -159,6 +160,17 @@ the output folder.
 
 Volume, internal resolution, filtering and similar settings live in the
 launcher and persist in `settings.toml` beside the executable.
+
+### Unlock Everything (cheat)
+
+Turn on **Unlock Everything** in the launcher's mods page (group Cheats). It
+unlocks every fighter, including the hidden Marukka, Judas and Cain (11 in
+all), every arena, and every ending, as if each secret had been earned.
+
+The game saves its unlocks to the memory card along with its options, so
+anything unlocked while the cheat is on stays unlocked in that save after you
+turn it off. Use a separate memory card folder (`--memcard-dir`) if you want
+to keep an untouched save.
 
 ### Widescreen and ultrawide
 

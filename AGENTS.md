@@ -80,6 +80,23 @@ maintainer paths). Treat it as background on the framework's design.
   With the mod off, frames must be byte-identical to an earlier run at the
   same `-CaptureSize`. Reset `state.toml` afterwards.
 
+## Unlock Everything cheat
+
+- Mod package `mods/preloaded/packages/tk.cheat.unlock-all/`, VBlank plugin
+  `src/tk_unlock_all.c` (in `EXTRAS_SOURCES`). Each frame it ORs bits into
+  the progress record at the end of SLUS_007.52's image: fighters
+  `0x801E6DFE |= 0x07FF` (bits 8-10 = Marukka, Judas, Cain), arenas
+  `0x801E6E00 |= 0xFFFF`, endings `0x801E6E02 |= 0xFFFF`. It waits until the
+  starting eight fighters are set (`& 0xFF == 0xFF`).
+- This disc is the leaked "Final Beta" build: these are the published Final
+  Beta codebreaker addresses, checked live (default record `0x00FF 0x00FF
+  0x0000`). Codes for the other builds (`0x801E51CE`, `0x801E6D20`) do not
+  apply.
+- Check: `work/cycle_chars.txt`-style run (Versus, P1 LEFT x14 at character
+  select): 11 fighters with the cheat, 8 without. Arena select: 10 DOWN
+  presses wrap to the first arena with the cheat, land on the second
+  without (one arena locked).
+
 ## Four players (multitap)
 
 - `game.toml`: `[game] players = 4`, `[controller] multitap = true`,
