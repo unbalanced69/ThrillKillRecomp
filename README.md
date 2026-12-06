@@ -15,8 +15,8 @@ copy of the game.
 | Area | State |
 | --- | --- |
 | Boot, warning screen, intro FMV (STR/MDEC) | works |
-| Title menu, character select | works in scripted tests |
-| Fights (4 fighters, 3D arena, HUD) | works in scripted tests |
+| Title menu, character select | works, played with a gamepad |
+| Fights (4 fighters, 3D arena, HUD) | works: the player controls their fighter with a gamepad (d-pad or left stick) |
 | Music / sound effects (CD-DA, SPU) | audible in captures; not yet compared against hardware |
 | Kill-move code overlays (`KILLS/*/K*.BIN`) | load and run on the runtime's interpreter; not yet compiled ahead of time |
 | Memory card saves | not yet tested |
@@ -25,7 +25,7 @@ copy of the game.
 | Unlock Everything cheat (fighters, arenas, endings) | hidden fighters and all arenas selectable in scripted tests; off by default |
 | Widescreen / ultrawide (16:9, 21:9, 32:9, fit to window) | fights render wider in scripted tests; menus and FMV stay 4:3; off by default |
 | Fullscreen | Alt+Enter / Ctrl+F (F11 not bound yet) |
-| Online play: LAN / Direct IP, also over Tailscale or Radmin VPN (2 players) | two peers stay in exact lockstep in a loopback test on one PC; not yet tried between two PCs |
+| Online play: LAN / Direct IP, also over Tailscale or Radmin VPN (2 players) | works: played online by the owner; peers also stay in exact lockstep in a loopback test |
 | Platforms | Windows 10/11 x64 only so far; Linux / Steam Deck not attempted |
 
 How the code runs:

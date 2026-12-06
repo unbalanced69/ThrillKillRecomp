@@ -107,7 +107,8 @@ maintainer paths). Treat it as background on the framework's design.
   `multitap_analog = false`. The launcher arms DualShock-on-tap
   (`multitap_analog`) by default, and with it the fight ignores the pad
   while menus still respond. The lock forces it off whatever `settings.toml`
-  says. Check: `work/fight_input2.txt` (RIGHT and SQUARE held from 6000)
+  says. Confirmed by the owner with a real gamepad (2026-12-05). Check:
+  `work/fight_input2.txt` (RIGHT and SQUARE held from 6000)
   against `work/menu1.txt`: frames must differ from 6300 on.
 - Input scripts drive any seat: `3600 3:CROSS`. Seats 3+ are framework
   support on `feature/thrill-kill-support` (`psx_capture_input_seat`).
@@ -133,6 +134,7 @@ maintainer paths). Treat it as background on the framework's design.
   127.0.0.1:7777|7778 --net-peer 127.0.0.1:7778|7777` plus capture options.
   Frames and the `rb live dig` lines in stderr must match between the peers.
   During netplay, GAME.EXE runs interpreted (`overlays=interpreted`).
+- The owner confirmed online play works (2026-12-05).
 
 ## Environment (Windows)
 
