@@ -17,10 +17,14 @@ project(Thrill_Kill LANGUAGES C CXX)
 # picker; releases are compiled from the committed generated/ C, so it never
 # needs to generate or rebuild anything on a player's machine.
 # recomp-ui submodule present (PSX_RECOMP_UI defaults ON).
-# Full netplay UI — enable after adding recomp-ui + testing:
-# if(EXISTS "${PSXRECOMP_ROOT}/lib/recomp-net/CMakeLists.txt")
-#     set(PSX_NETPLAY ON CACHE BOOL "…" FORCE)
-# endif()
+# Netplay: LAN / Direct IP rooms in the launcher (also over Tailscale, Radmin
+# VPN, ZeroTier: they are a LAN to the game). 2 players peer-to-peer, 3-4 with
+# the host relaying. No online lobby server is configured, so ICE (libjuice,
+# fetched at configure time, only used by online lobbies) stays off.
+if(EXISTS "${PSXRECOMP_ROOT}/lib/recomp-net/CMakeLists.txt")
+    set(PSX_NETPLAY ON CACHE BOOL "Link recomp-net (LAN / Direct IP netplay)" FORCE)
+    set(RNET_ENABLE_ICE OFF CACHE BOOL "ICE is for online lobbies only" FORCE)
+endif()
 # First-run setup wizard — enable after testing:
 # set(PSX_SETUP_WIZARD ON CACHE BOOL "…" FORCE)
 include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
@@ -39,7 +43,7 @@ endif()
 
 psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${PSX_PRELOADED_MODS}"
-    # ENABLE_NETPLAY_IF_PRESENT
+    ENABLE_NETPLAY_IF_PRESENT
     # NETPLAY_LOBBY_URL "ws://netplay.retcomm.net:8765"
     # ENABLE_SETUP_WIZARD
     WINDOW_TITLE "Thrill Kill"
@@ -57,6 +61,7 @@ psxrecomp_add_game_runtime(psx-runtime
     # Trusted title plugins (mods/preloaded/packages selects them by id).
     EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/tk_widescreen.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/tk_unlock_all.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/tk_netplay.c"
 )
 
 # Stage runtime configs next to the exe for direct build/ launches. Only copy

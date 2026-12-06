@@ -110,6 +110,24 @@ maintainer paths). Treat it as background on the framework's design.
   each moves to a different fighter, all confirm; X through arena select. A
   4-fighter Versus match runs by frame 6300.
 
+## Netplay (LAN / Direct IP)
+
+- `CMakeLists.txt`: `PSX_NETPLAY ON`, `RNET_ENABLE_ICE OFF` (ICE serves only
+  online lobbies and fetches libjuice), `ENABLE_NETPLAY_IF_PRESENT`. No
+  `NETPLAY_LOBBY_URL`. Launcher LAN rooms seat two (recomp-ui
+  `recomp_netplay_host.c`).
+- The runtime refuses every netplay start until the title registers a host
+  profile catalog: `src/tk_netplay.c` (`thrillkill-x64`, revision 1, x64,
+  both backends, observers allowed). Raise the revision and the qualification
+  digest when the determinism evidence is redone for a changed setup.
+- Peers must run byte-identical executables. The framework now links MinGW
+  builds with `--no-insert-timestamp` (MSVC `/Brepro`); two relinks hash the
+  same, and the exe embeds no local paths.
+- Check on one PC: two instances, `--netplay --net-slot 0|1 --net-bind
+  127.0.0.1:7777|7778 --net-peer 127.0.0.1:7778|7777` plus capture options.
+  Frames and the `rb live dig` lines in stderr must match between the peers.
+  During netplay, GAME.EXE runs interpreted (`overlays=interpreted`).
+
 ## Environment (Windows)
 
 - Toolchain: RetroPorting `cmake-clang-v1` at `%USERPROFILE%\retcomm-toolchain`

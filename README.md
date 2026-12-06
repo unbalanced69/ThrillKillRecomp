@@ -25,6 +25,7 @@ copy of the game.
 | Unlock Everything cheat (fighters, arenas, endings) | hidden fighters and all arenas selectable in scripted tests; off by default |
 | Widescreen / ultrawide (16:9, 21:9, 32:9, fit to window) | fights render wider in scripted tests; menus and FMV stay 4:3; off by default |
 | Fullscreen | Alt+Enter / Ctrl+F (F11 not bound yet) |
+| Online play: LAN / Direct IP, also over Tailscale or Radmin VPN (2 players) | two peers stay in exact lockstep in a loopback test on one PC; not yet tried between two PCs |
 | Platforms | Windows 10/11 x64 only so far; Linux / Steam Deck not attempted |
 
 How the code runs:
@@ -131,6 +132,37 @@ read on them).
 | In-game menu | Esc |
 | Save / load state | F5 / Shift+F5 (menu: F7) |
 | Fast-forward toggle | F9 (hold: Tab) |
+
+## Online play (LAN, Tailscale, Radmin VPN)
+
+Two players can play over a network from the launcher's **LAN / Direct IP**
+rooms. Tailscale, Radmin VPN and ZeroTier put both PCs on one virtual LAN,
+so they work the same way as a home network, with no router setup.
+
+**Both players need the same build.** The game compares the two executables
+and refuses to connect if they differ. Builds come out identical when both
+players use the same commit of this repository, the same toolchain release,
+and a disc that passes `setup.ps1`'s checksum check.
+
+1. **Network.** On a home network, skip this. Otherwise both players install
+   [Tailscale](https://tailscale.com/) (sign in and share the host's machine
+   with the other player) or [Radmin VPN](https://www.radmin-vpn.com/) (one
+   player creates a network, the other joins it).
+2. **Host.** Open the launcher's netplay page, create a room with
+   **LAN/Direct IP Only** checked, and keep the waiting room open. When
+   Windows Firewall asks, allow Thrill Kill on the network types you use. A
+   VPN adapter is often a "Public" network.
+3. **Join.** The other player joins by the host's IP: the LAN address
+   (`192.168.x.x`), the Tailscale address (`100.x.x.x`) or the Radmin address
+   (`26.x.x.x`). The host's UDP port is 7777 by default.
+4. The host starts the match. The host is player 1, the guest is player 2.
+
+Over the plain internet without a VPN, the host must forward UDP port 7777 on
+the router to the host PC.
+
+LAN / Direct IP rooms hold two players. Three or four players online need an
+online lobby server, which this build does not configure. Four players on one
+PC work through the multitap (see "Up to four players").
 
 ## Saves
 
