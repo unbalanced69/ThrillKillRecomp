@@ -123,8 +123,10 @@ Arcade Mode is one human against computer opponents.
 Every keyboard player starts with the same keys. To share one keyboard,
 give each player different keys in the launcher's Controls page. Turning off
 the launcher's Multitap toggle goes back to two players without a multitap.
-Multitap seats act as digital pads, so use the d-pad (analog sticks are not
-read on them).
+Every pad is a digital controller, as the game expects: the left stick and
+the d-pad both move your fighter. The pad mode and the "DualShock on
+multitap" option are locked for this game. With an analog pad on the
+multitap, the game's menus respond but the fighter ignores it.
 
 | Action | Key |
 | --- | --- |

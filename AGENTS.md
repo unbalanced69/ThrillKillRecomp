@@ -103,6 +103,12 @@ maintainer paths). Treat it as background on the framework's design.
   `multitap_port = 1`. `CMakeLists.txt`: `MAX_PLAYERS 5` (one SCPH-1070 in
   Port 1 = seats 1-4, plus the Port 2 pad). The runtime arms the tap once
   GAME.EXE runs (three or more offline seats).
+- `[controller] lock_mode = true` with `default_mode = "digital"`,
+  `multitap_analog = false`. The launcher arms DualShock-on-tap
+  (`multitap_analog`) by default, and with it the fight ignores the pad
+  while menus still respond. The lock forces it off whatever `settings.toml`
+  says. Check: `work/fight_input2.txt` (RIGHT and SQUARE held from 6000)
+  against `work/menu1.txt`: frames must differ from 6300 on.
 - Input scripts drive any seat: `3600 3:CROSS`. Seats 3+ are framework
   support on `feature/thrill-kill-support` (`psx_capture_input_seat`).
 - `work/menu_vs4.txt`-style path to a 4-human fight: title -> DOWN (Versus)

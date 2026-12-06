@@ -51,6 +51,13 @@ default_mode = "digital"
 # off (two players, no tap).
 multitap = true
 multitap_port = 1
+# Thrill Kill predates the DualShock and its fight code ignores a multitap
+# seat that reports as an analog pad (0x73): menus still respond, the fighter
+# does not. The launcher arms the DualShock-on-tap hack by default, so lock
+# every seat to digital; that also keeps settings.toml / Lobby Settings from
+# re-arming it.
+lock_mode = true
+multitap_analog = false
 
 # Online mount gate: digests + track count + optional TOC fingerprint
 # (see docs/NETPLAY.md).
