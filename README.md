@@ -22,10 +22,11 @@ copy of the game.
 | Memory card saves | not yet tested |
 | 100,000-frame unattended soak (idle after the warning screen) | passes: no unknown dispatch, no unsupported instruction, no silent CD reads |
 | 3-4 players (Multitap in Port 1, Versus / Team modes) | 4 human fighters join and fight in scripted tests |
-| Unlock Everything cheat (fighters, arenas, endings) | hidden fighters and all arenas selectable in scripted tests; off by default |
+| Unlock Everything cheat (fighters, arenas, endings) | hidden fighters and all arenas selectable in scripted tests; off by default offline, always on in online matches |
 | Widescreen / ultrawide (16:9, 21:9, 32:9, fit to window) | fights render wider in scripted tests; menus and FMV stay 4:3; off by default |
 | Fullscreen | Alt+Enter / Ctrl+F (F11 not bound yet) |
 | Online play: LAN / Direct IP, also over Tailscale or Radmin VPN (2 players) | works: played online by the owner; delay-sync by default for smooth play; peers stay in exact lockstep in a loopback test with simulated 60 ms ping |
+| Online "Start in Versus" host option | goes straight to Versus character select on both peers in loopback tests (delay-sync and rollback); the room selector itself not yet seen on screen |
 | Platforms | Windows 10/11 x64 only so far; Linux / Steam Deck not attempted |
 
 How the code runs:
@@ -159,6 +160,12 @@ and a disc that passes `setup.ps1`'s checksum check.
    (`26.x.x.x`). The host's UDP port is 7777 by default.
 4. The host starts the match. The host is player 1, the guest is player 2.
 
+**Start in Versus.** Before starting, the host can open the room's **Lobby
+Settings** and set **Start in** to **Versus**. The match then skips the
+warning screen, intro, memory-card screen and title menu by itself and opens
+on Versus character select for both players. The default, **Title screen**,
+starts at boot as usual. Only the host can change it.
+
 **Smoothness.** Rooms start with rollback off ("Disable Rollback" ticked).
 The game then holds a steady input delay sized from the ping between the
 two PCs (5-8 frames for a 20-70 ms ping) and never rewinds, so there are no
@@ -213,6 +220,9 @@ launcher and persist in `settings.toml` beside the executable.
 Turn on **Unlock Everything** in the launcher's mods page (group Cheats). It
 unlocks every fighter, including the hidden Marukka, Judas and Cain (11 in
 all), every arena, and every ending, as if each secret had been earned.
+
+**Online matches always have everything unlocked**, for both players, whether
+or not either of you turned the cheat on.
 
 The game saves its unlocks to the memory card along with its options, so
 anything unlocked while the cheat is on stays unlocked in that save after you

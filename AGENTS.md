@@ -92,8 +92,17 @@ maintainer paths). Treat it as background on the framework's design.
   Beta codebreaker addresses, checked live (default record `0x00FF 0x00FF
   0x0000`). Codes for the other builds (`0x801E51CE`, `0x801E6D20`) do not
   apply.
+- Online, every match is unlocked for both players: netplay clears the mod
+  plan, so `src/tk_unlock_all.c` also registers the same callback with
+  `psx_game_register_netplay_vblank` (framework, `feature/thrill-kill-support`):
+  a game-owned hook on guest VBlank that runs only in netplay sessions, on
+  both peers at the same guest instant. Offline it never runs;
+  `PSX_GAME_FILTER_OFFLINE_PROBE=1` forces it on to test it offline.
 - Check: `work/cycle_chars.txt`-style run (Versus, P1 LEFT x14 at character
-  select): 11 fighters with the cheat, 8 without. Arena select: 10 DOWN
+  select): 11 fighters with the cheat, 8 without. The first LEFT (frame 3660)
+  shows Marukka when unlocked, Cleetus when not. Online check: the
+  `nettest`-style two-peer run with P1 on that script (no `3:` lines) and P2
+  pressing X at 2500: Marukka at 3660, peers' frames and `live dig` equal. Arena select: 10 DOWN
   presses wrap to the first arena with the cheat, land on the second
   without (one arena locked).
 
@@ -186,6 +195,31 @@ maintainer paths). Treat it as background on the framework's design.
   lines and PNGs between peers; count `rb episode`, `delay committed`.
   `--hidden-window` without capture options runs paced. Release builds compile
   out `PSX_NET_TEST_INPUT_SEED` (`PSX_NO_DEBUG_TOOLS`).
+
+### Start in Versus (host option)
+
+- `src/tk_auto_versus.c` (in `EXTRAS_SOURCES`) registers a host-only room
+  choice, "Start in: Title screen | Versus", with
+  `psx_game_register_netplay_start_options` (framework,
+  `feature/thrill-kill-support`). The launcher shows it as the room's
+  session selector in Lobby Settings, disabled for guests.
+  `PSX_NETPLAY_START_OPTION=1` sets it for a `--netplay` command-line host.
+- With Versus picked, a `psx_game_register_netplay_local_pad` callback ORs
+  presses onto the host's own pad before it is staged. Peers receive it as
+  ordinary input, so there is nothing extra to sync and the guest needs no
+  setting. It reads the screen from RAM (SLUS_007.52 globals), not the clock:
+  `0x801E6D24` mode (0 warning/FMV: CROSS+SQUARE+START; 7 memory card:
+  CROSS; 1 title: DOWN/UP until `0x801E7024` = 3 (2 Arcade, 3 Versus,
+  4 Team), then CROSS; 3 with `0x801E6D28` = 2: character select, stop).
+  Mode 3 also shows during loading with another second word, and
+  `0x801EA94A` holds the title index one press late: neither may be used.
+  Other modes wait. Each press is held 6 ticks, then 45 ticks pass before the
+  next look (input delay up to 12 plus the menu's reaction). It gives up at
+  tick 7200.
+- Check: two-peer loopback run with empty input scripts and
+  `PSX_NETPLAY_START_OPTION=1` on slot 0 only: Versus character select by
+  frame 2400 in delay D=4, D=12 and rollback, frames and `live dig` equal
+  between peers. With the option at 0 the run stays on the warning screen.
 
 ## Environment (Windows)
 

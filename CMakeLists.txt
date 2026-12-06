@@ -63,6 +63,7 @@ psxrecomp_add_game_runtime(psx-runtime
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/tk_unlock_all.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/tk_netplay.c"
                    "${CMAKE_CURRENT_SOURCE_DIR}/src/tk_clean_audio.c"
+                   "${CMAKE_CURRENT_SOURCE_DIR}/src/tk_auto_versus.c"
 )
 
 # Stage runtime configs next to the exe for direct build/ launches. Only copy

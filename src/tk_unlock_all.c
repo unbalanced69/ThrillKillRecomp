@@ -46,5 +46,10 @@ static void tk_unlock_all_vblank(void) {
 }
 
 PSX_MOD_CONSTRUCTOR(tk_register_unlock_all_plugin) {
+    /* Offline: only when the player enables the Unlock Everything mod. */
     (void)psx_mod_register_vblank_plugin("tk.unlock-all", tk_unlock_all_vblank);
+    /* Online: every match, for both players. Netplay clears the mod plan, so
+     * this is a game-owned hook; it runs on guest VBlank on both peers at the
+     * same instant, keeping the simulations identical. */
+    (void)psx_game_register_netplay_vblank(tk_unlock_all_vblank);
 }
