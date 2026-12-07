@@ -85,7 +85,8 @@ maintainer paths). Treat it as background on the framework's design.
 - Mod package `mods/preloaded/packages/tk.cheat.unlock-all/`, VBlank plugin
   `src/tk_unlock_all.c` (in `EXTRAS_SOURCES`). Each frame it ORs bits into
   the progress record at the end of SLUS_007.52's image: fighters
-  `0x801E6DFE |= 0x07FF` (bits 8-10 = Marukka, Judas, Cain), arenas
+  `0x801E6DFE |= 0x07FF` (bits 8-10 = the three hidden fighters; bit 8
+  alone puts Cain one LEFT from Tormentor at character select), arenas
   `0x801E6E00 |= 0xFFFF`, endings `0x801E6E02 |= 0xFFFF`. It waits until the
   starting eight fighters are set (`& 0xFF == 0xFF`).
 - This disc is the leaked "Final Beta" build: these are the published Final
@@ -129,6 +130,21 @@ maintainer paths). Treat it as background on the framework's design.
   `PSX_AUDIO_SHADOW=0`. Mod off: `audio.wav` byte-identical to an earlier
   run. Mod on: peak below 32767 (no flat tops), captured frames identical to
   the mod-off run.
+
+## Memory card and endings
+
+- Title menu: Arcade, Versus, Team, Practice, Options (`0x801E7024` = 2-6).
+  Options: Controller Config, Memory Card (Auto Save Setup, Load Game Data,
+  Save Game Data, slots 1-A to 1-D with the multitap), Audio Setup, Other,
+  Character Movies (the 10 endings), Records, Credits.
+- Check (save round trip): `--memcard-dir` on an empty folder, debug-server
+  `write_ram 0x801E6DFF = 01`, Options > Memory Card > Save Game Data > 1-A:
+  "Save Successful", card directory gains `BASLUS-00752TK...`. Restart on
+  that folder: "Previous Game Data Retrieved", record reads `0x01FF`, Versus
+  LEFT shows Cain (Cleetus on a default record).
+- Check (endings): set `0x801E6E02`/`03` = FF, Options > Character Movies:
+  all 10 listed UNLOCKED; each plays moving video and START returns to the
+  list. Run report clean (no unknown dispatch, no silent CD reads).
 
 ## Four players (multitap)
 

@@ -19,7 +19,8 @@ copy of the game.
 | Fights (4 fighters, 3D arena, HUD) | works: the player controls their fighter with a gamepad (d-pad or left stick) |
 | Music / sound effects (CD-DA, SPU) | audible in captures; not yet compared against hardware. Optional Clean Audio mod removes clipping crackle in fights |
 | Kill-move code overlays (`KILLS/*/K*.BIN`) | load and run on the runtime's interpreter; not yet compiled ahead of time |
-| Memory card saves | not yet tested |
+| Memory card saves | work: on a blank card, Options > Memory Card > Save Game Data says "Save Successful" and writes the save; after a restart the boot screen reads it back ("Previous Game Data Retrieved") and the saved progress is in effect (a hidden fighter selectable) |
+| Endings (Options > Character Movies) | all 10 ending movies play once unlocked (checked with the progress record set; not by clearing Arcade mode) |
 | 100,000-frame unattended soak (idle after the warning screen) | passes: no unknown dispatch, no unsupported instruction, no silent CD reads |
 | 3-4 players (Multitap in Port 1, Versus / Team modes) | 4 human fighters join and fight in scripted tests |
 | Unlock Everything cheat (fighters, arenas, endings) | hidden fighters and all arenas selectable in scripted tests; off by default offline, always on in online matches |
@@ -41,8 +42,7 @@ How the code runs:
   fights. They run on the runtime's interpreter until an ahead-of-time recipe
   for them exists.
 
-Known gaps: memory card saves untested, audio not compared against a
-reference, saves stored beside the exe rather than in `%APPDATA%`, F11 not
+Known gaps: audio not compared against a reference, saves stored beside the exe rather than in `%APPDATA%`, F11 not
 bound, 3-4 players tested only with scripted input (not yet with four real
 gamepads).
 
