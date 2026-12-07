@@ -251,6 +251,11 @@ movies stay 4:3 with side bars. At 32:9 the edges of some arenas fade to
 black, because the game never built scenery that far out. With the mod off
 the game renders exactly as the original (checked frame by frame).
 
+<p align="center">
+  <img src="docs/images/widescreen.png" alt="The same moment of a four-player fight shown in turn at 4:3, 16:9, 21:9 and 32:9" width="100%">
+</p>
+<p align="center"><sub>The same moment of a 4-player fight, cycling through 4:3 (original), 16:9, 21:9 and 32:9.</sub></p>
+
 ## Contributing
 
 - Never commit game data. The pre-commit hook (`scripts\install-hooks.ps1`)

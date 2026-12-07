@@ -18,6 +18,9 @@ linking it against the framework's hardware runtime. It is not an emulator.
    audio or RAM dumps. `.gitignore` and the pre-commit hook
    (`scripts/hooks/pre-commit`, installed by `scripts/install-hooks.ps1`)
    enforce this by path, extension, size (>2 MB) and content. Never bypass it.
+   One owner-approved exception (2026-12-06): README showcase pictures in
+   `docs/images/` (currently `widescreen.png`, an animated PNG of four
+   1280x360 slides, each under the 2 MB limit). Nothing else.
 2. **Never hand-edit `generated/`** (or the overlay cache). Fix the seed list,
    `game.toml`, the recompiler or the runtime, then regenerate.
 3. **Framework fixes go in the framework**, on branch
