@@ -24,7 +24,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Paths of THIS repository that must never ship (all are gitignored; this is
 # a second line of defence against a forced add).
 BANNED_ROOT_DIRS = ("generated/", "disc/", "work/", "saves/", "isos/", "bios/",
-                    "prepared_disc/", "cache/", ".cache/", "dist/", "release-stage/")
+                    "prepared_disc/", "cache/", ".cache/", "dist/", "release-stage/",
+                    "ThrillKill/", "toolchain/")
 # Disc images, dumps and memory cards, anywhere.
 BANNED_EXT = re.compile(r"\.(cue|iso|img|chd|ecm|pbp|ccd|sub|mds|mdf|mcd|mcr|gme|srm|xa|str|vb|vh)$", re.I)
 # The game's own executables and overlays by name, anywhere.

@@ -102,12 +102,19 @@ Write-Host "  $Cue"
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "setup.ps1") $Cue
 if ($LASTEXITCODE -ne 0) { Fail "the build stopped (see the messages above)" }
 
+# --- tidy play folder -----------------------------------------------------
+# Only what the game needs, away from build-release's clutter. Rerunning keeps
+# the player's settings and memory cards there.
+Step "Play folder"
+& powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "make_play_folder.ps1") -Dest (Join-Path $Root "ThrillKill")
+if ($LASTEXITCODE -ne 0) { Fail "could not make the ThrillKill play folder" }
+
 # --- shortcuts to the game ------------------------------------------------
 # The exe finds its disc (disc.cfg) and game.toml beside itself, so a plain
-# shortcut starting in build-release is all a player needs.
+# shortcut starting in the play folder is all a player needs.
 Step "Shortcuts"
-$exe = Get-ChildItem -Path (Join-Path $Root "build-release") -Filter "Thrill_Kill*.exe" -File | Select-Object -First 1
-if (-not $exe) { Fail "built Thrill_Kill.exe not found in build-release" }
+$exe = Get-ChildItem -Path (Join-Path $Root "ThrillKill") -Filter "Thrill_Kill*.exe" -File | Select-Object -First 1
+if (-not $exe) { Fail "Thrill_Kill.exe not found in the ThrillKill play folder" }
 function New-GameShortcut([string]$lnkPath) {
     $sh = New-Object -ComObject WScript.Shell
     $l = $sh.CreateShortcut($lnkPath)
@@ -128,5 +135,5 @@ if (-not $NoPause) {
 
 Write-Host ""
 Write-Host "Thrill Kill is built. Start it with the 'Thrill Kill' shortcut" -ForegroundColor Green
-Write-Host "(or build-release\$($exe.Name))." -ForegroundColor Green
+Write-Host "(or ThrillKill\$($exe.Name)). Your memory cards are in ThrillKill\saves." -ForegroundColor Green
 if (-not $NoPause) { Read-Host "Press Enter to close" | Out-Null }

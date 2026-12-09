@@ -60,8 +60,15 @@ Git or any manual setup.
    (about 200 MB, checked by SHA-256) into the kit's `toolchain\` folder, then
    runs `scripts\setup.ps1`.
 3. Start the game with the **Thrill Kill** shortcut the build made (in the
-   kit folder, and on the desktop if you said yes). It points at
-   `build-release\Thrill_Kill.exe`, which you can also run directly.
+   kit folder, and on the desktop if you said yes). It opens
+   `ThrillKill\Thrill_Kill.exe`, which you can also run directly.
+
+The build copies just what the game needs into the kit's `ThrillKill\` folder
+(`scripts\make_play_folder.ps1`); your memory cards are in `ThrillKill\saves\`
+and your settings in `ThrillKill\settings.toml`. Running the build again
+replaces the game files and keeps those. The folder holds code compiled from
+your disc: it is for your own use, do not share it. `build-release\` only
+holds the build itself.
 
 The rest of this section is for building from a git checkout.
 

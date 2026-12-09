@@ -277,9 +277,18 @@ maintainer paths). Treat it as background on the framework's design.
   downloads the pinned cmake-clang-v1 into `toolchain\`, SHA-256 checked;
   file picker for the `.cue`) -> `scripts/setup.ps1`. No Git needed:
   `setup.ps1` falls back to the toolchain's busybox `bash`. The build ends by
-  making a "Thrill Kill.lnk" in the kit root (and, if the player agrees, on
-  the desktop) pointing at `build-release\Thrill_Kill.exe`, working folder
-  `build-release`: the exe finds `disc.cfg` and `game.toml` there by itself.
+  running `scripts/make_play_folder.ps1` (copies the exe, `assets`, OpenBIOS,
+  `game.toml`, `game_options.toml`, `mods/bundled`, `cache`,
+  `overlay_toolchain`, licenses and `disc.cfg` into `ThrillKill/`; seeds but
+  never overwrites `settings.toml`, `*.ini`, `mods/state.toml`, `saves/`),
+  then making a "Thrill Kill.lnk" in the kit root (and, if the player agrees,
+  on the desktop) pointing at `ThrillKill\Thrill_Kill.exe`, working folder
+  `ThrillKill`: the exe finds `disc.cfg`, `game.toml`, `cache` and `saves`
+  (game.toml `memcard_dir`) beside itself. Checked by copying the folder
+  elsewhere: boots, GAME.EXE native (12 interpreted instructions in 4800
+  frames), clean run report, cards written to its own `saves`. The folder
+  holds disc-derived code: never ship it (gitignored, refused by the kit
+  packager).
   Running the exe this way saves no session logs (`ThrillKill.ps1` does).
   When bumping the
   toolchain, update `$TcVersion`, `$TcUrl`, `$TcSha256`, `$TcSize`.

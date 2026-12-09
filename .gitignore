@@ -9,6 +9,11 @@
 /work/
 /disc.cfg
 /build-*/
+# Play folder made by scripts/make_play_folder.ps1 (code compiled from your disc)
+/ThrillKill/
+# Toolchain downloaded by scripts/install.ps1
+/toolchain/
+/toolchain-unpack/
 /out/
 /.happypath/
 

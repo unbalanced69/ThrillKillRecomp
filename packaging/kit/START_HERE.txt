@@ -17,14 +17,17 @@ Build (once)
 
 Play
   Double-click the "Thrill Kill" shortcut (in this folder, and on your
-  desktop if you said yes). It starts build-release\Thrill_Kill.exe, which
-  you can also run directly. The launcher opens first: set up
+  desktop if you said yes). It starts ThrillKill\Thrill_Kill.exe, which
+  you can also run directly. The ThrillKill folder holds everything the game
+  needs, including your memory cards (ThrillKill\saves) and settings. It
+  contains code compiled from your disc: keep it for yourself. The launcher opens first: set up
   controls, mods (widescreen, Unlock Everything, Clean Audio), online play
   and "Start in Versus" there.
 
 Updating
   Unzip a newer kit into a new folder and run "Build Thrill Kill.bat" again.
-  To keep your memory cards and settings, copy the "saves" folder and
-  build-release\settings.toml from the old folder into the new one.
+  To keep your memory cards and settings, first copy the old kit's whole
+  ThrillKill folder into the new kit folder; the build keeps your saves and
+  settings and replaces only the game files.
 
 More: README.md, or https://github.com/unbalanced69/ThrillKillRecomp
