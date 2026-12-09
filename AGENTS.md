@@ -268,15 +268,20 @@ maintainer paths). Treat it as background on the framework's design.
   `scripts/package_release.sh`, `scripts/package_prebuilt_release.sh` and
   `packaging/release.toml` are for that model and are not used.
 - `scripts/package_kit.py` zips `git ls-files --recurse-submodules` (tracked
-  files only, so nothing local can leak) plus `packaging/kit/` (the two
-  `.bat` files, `START_HERE.txt`) and `kit-version.txt` (every pinned SHA).
+  files only, so nothing local can leak) plus `packaging/kit/` (`Build Thrill Kill.bat`,
+  `START_HERE.txt`) and `kit-version.txt` (every pinned SHA).
   It refuses disc/card formats, the game's executable and overlay names,
   this repo's local-only folders and files over 16 MB (framework test
   fixtures under `psxrecomp/runtime/tests/` are allowed).
 - Player path: `Build Thrill Kill.bat` -> `scripts/install.ps1` (finds or
   downloads the pinned cmake-clang-v1 into `toolchain\`, SHA-256 checked;
   file picker for the `.cue`) -> `scripts/setup.ps1`. No Git needed:
-  `setup.ps1` falls back to the toolchain's busybox `bash`. When bumping the
+  `setup.ps1` falls back to the toolchain's busybox `bash`. The build ends by
+  making a "Thrill Kill.lnk" in the kit root (and, if the player agrees, on
+  the desktop) pointing at `build-release\Thrill_Kill.exe`, working folder
+  `build-release`: the exe finds `disc.cfg` and `game.toml` there by itself.
+  Running the exe this way saves no session logs (`ThrillKill.ps1` does).
+  When bumping the
   toolchain, update `$TcVersion`, `$TcUrl`, `$TcSha256`, `$TcSize`.
 - `.github/workflows/release.yml`: a pushed tag `v<VERSION>` builds the kit on
   ubuntu and publishes a GitHub Release (notes from

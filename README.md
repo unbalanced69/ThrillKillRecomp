@@ -59,7 +59,9 @@ Git or any manual setup.
    requirements below). The first run downloads the RetroPorting toolchain
    (about 200 MB, checked by SHA-256) into the kit's `toolchain\` folder, then
    runs `scripts\setup.ps1`.
-3. Run **Play Thrill Kill.bat**.
+3. Start the game with the **Thrill Kill** shortcut the build made (in the
+   kit folder, and on the desktop if you said yes). It points at
+   `build-release\Thrill_Kill.exe`, which you can also run directly.
 
 The rest of this section is for building from a git checkout.
 

@@ -36,7 +36,6 @@ MAX_FILE = 16 * 1024 * 1024
 
 KIT_FILES = {  # source in packaging/kit/ -> path in the zip
     "Build Thrill Kill.bat": "Build Thrill Kill.bat",
-    "Play Thrill Kill.bat": "Play Thrill Kill.bat",
     "START_HERE.txt": "START_HERE.txt",
 }
 

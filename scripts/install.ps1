@@ -102,6 +102,31 @@ Write-Host "  $Cue"
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "setup.ps1") $Cue
 if ($LASTEXITCODE -ne 0) { Fail "the build stopped (see the messages above)" }
 
+# --- shortcuts to the game ------------------------------------------------
+# The exe finds its disc (disc.cfg) and game.toml beside itself, so a plain
+# shortcut starting in build-release is all a player needs.
+Step "Shortcuts"
+$exe = Get-ChildItem -Path (Join-Path $Root "build-release") -Filter "Thrill_Kill*.exe" -File | Select-Object -First 1
+if (-not $exe) { Fail "built Thrill_Kill.exe not found in build-release" }
+function New-GameShortcut([string]$lnkPath) {
+    $sh = New-Object -ComObject WScript.Shell
+    $l = $sh.CreateShortcut($lnkPath)
+    $l.TargetPath = $exe.FullName
+    $l.WorkingDirectory = $exe.DirectoryName
+    $l.IconLocation = "$($exe.FullName),0"
+    $l.Description = "Thrill Kill Recompiled"
+    $l.Save()
+    Write-Host "  $lnkPath"
+}
+New-GameShortcut (Join-Path $Root "Thrill Kill.lnk")
+if (-not $NoPause) {
+    $ans = Read-Host "  Add a Thrill Kill shortcut to your desktop too? [Y/n]"
+    if ($ans -notmatch '^\s*[nN]') {
+        New-GameShortcut (Join-Path ([Environment]::GetFolderPath("Desktop")) "Thrill Kill.lnk")
+    }
+}
+
 Write-Host ""
-Write-Host "Thrill Kill is built. Start it with 'Play Thrill Kill.bat'." -ForegroundColor Green
+Write-Host "Thrill Kill is built. Start it with the 'Thrill Kill' shortcut" -ForegroundColor Green
+Write-Host "(or build-release\$($exe.Name))." -ForegroundColor Green
 if (-not $NoPause) { Read-Host "Press Enter to close" | Out-Null }

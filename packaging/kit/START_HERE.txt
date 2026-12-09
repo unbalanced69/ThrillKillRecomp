@@ -16,7 +16,9 @@ Build (once)
      is recompiled from it and built. This takes a few minutes.
 
 Play
-  Double-click "Play Thrill Kill.bat". The launcher opens first: set up
+  Double-click the "Thrill Kill" shortcut (in this folder, and on your
+  desktop if you said yes). It starts build-release\Thrill_Kill.exe, which
+  you can also run directly. The launcher opens first: set up
   controls, mods (widescreen, Unlock Everything, Clean Audio), online play
   and "Start in Versus" there.
 
