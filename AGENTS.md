@@ -228,7 +228,8 @@ maintainer paths). Treat it as background on the framework's design.
   ordinary input, so there is nothing extra to sync and the guest needs no
   setting. It reads the screen from RAM (SLUS_007.52 globals), not the clock:
   `0x801E6D24` mode (0 warning/FMV: CROSS+SQUARE+START; 7 memory card:
-  CROSS; 1 title: DOWN/UP until `0x801E7024` = 3 (2 Arcade, 3 Versus,
+  CROSS; 2 "Load Game Data / Game Data Not Found" (blank card, after the
+  first title press): CROSS; 1 title: DOWN/UP until `0x801E7024` = 3 (2 Arcade, 3 Versus,
   4 Team), then CROSS; 3 with `0x801E6D28` = 2: character select, stop).
   Mode 3 also shows during loading with another second word, and
   `0x801EA94A` holds the title index one press late: neither may be used.
@@ -239,6 +240,25 @@ maintainer paths). Treat it as background on the framework's design.
   `PSX_NETPLAY_START_OPTION=1` on slot 0 only: Versus character select by
   frame 2400 in delay D=4, D=12 and rollback, frames and `live dig` equal
   between peers. With the option at 0 the run stays on the warning screen.
+
+### Start in Versus (offline launcher checkbox)
+
+- The same driver runs offline from a launcher footer checkbox, "Start in
+  Versus", drawn beside "Skip launcher on boot". The game registers it with
+  `psx_game_register_launcher_toggle` and reads it with
+  `psx_game_launcher_toggle()`; it is saved as `settings.toml [launcher]
+  title_toggle`. The presses come from a
+  `psx_game_register_offline_local_pad` callback on P1's pad, which the
+  runtime calls on both the real-pad path and the override path (capture
+  runs, input scripts, debug-server `press`), never during netplay.
+- The checkbox itself is a general recomp-ui hook,
+  `recomp_launcher_set_footer_toggle` (`RECOMP_LAUNCHER_HAS_FOOTER_TOGGLE`),
+  on branch `feature/title-footer-toggle` of the `recomp-ui/` submodule.
+- Check: `--no-launcher` capture runs with `title_toggle = true` in
+  `build-release\settings.toml`, empty input script: Versus character
+  select by frame 3000 with `saves\card1.mcd` copied to the memcard dir and
+  with an empty memcard dir (that path visits mode 2). With it off, the run
+  stays on the warning screen. Put `settings.toml` back afterwards.
 
 ## Environment (Windows)
 

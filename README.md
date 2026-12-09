@@ -27,6 +27,7 @@ copy of the game.
 | Widescreen / ultrawide (16:9, 21:9, 32:9, fit to window) | fights render wider in scripted tests; menus and FMV stay 4:3; off by default |
 | Fullscreen | Alt+Enter / Ctrl+F (F11 not bound yet) |
 | Online play: LAN / Direct IP, also over Tailscale or Radmin VPN (2 players) | works: played online by the owner; delay-sync by default for smooth play; peers stay in exact lockstep in a loopback test with simulated 60 ms ping |
+| "Start in Versus" launcher checkbox (offline) | boots straight to Versus character select in scripted tests, with a saved card and with a blank one; the checkbox itself not yet seen on screen |
 | Online "Start in Versus" host option | goes straight to Versus character select on both peers in loopback tests (delay-sync and rollback); the room selector itself not yet seen on screen |
 | Platforms | Windows 10/11 x64 only so far; Linux / Steam Deck not attempted |
 
@@ -121,6 +122,12 @@ gamepads, and the launcher's Controls page assigns them to players 1-4. Choose
 extra player presses X to join, picks a fighter and presses X to confirm.
 Arcade Mode is one human against computer opponents.
 
+**Start in Versus.** Tick **Start in Versus** at the bottom of the launcher,
+next to **Skip launcher on boot**, and the game skips the warning screen,
+intro, memory-card screens and title menu by itself and opens on Versus
+character select. It is saved with your settings; untick it to boot to the
+title screen as usual. Online, the host's room setting decides instead.
+
 Every keyboard player starts with the same keys. To share one keyboard,
 give each player different keys in the launcher's Controls page. Turning off
 the launcher's Multitap toggle goes back to two players without a multitap.
@@ -162,7 +169,7 @@ and a disc that passes `setup.ps1`'s checksum check.
 
 **Start in Versus.** Before starting, the host can open the room's **Lobby
 Settings** and set **Start in** to **Versus**. The match then skips the
-warning screen, intro, memory-card screen and title menu by itself and opens
+warning screen, intro, memory-card screens and title menu by itself and opens
 on Versus character select for both players. The default, **Title screen**,
 starts at boot as usual. Only the host can change it.
 

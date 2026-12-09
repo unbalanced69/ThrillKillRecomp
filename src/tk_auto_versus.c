@@ -1,21 +1,27 @@
 /*
- * Thrill Kill: host option "Start in Versus" for netplay rooms.
+ * Thrill Kill: "Start in Versus", offline and for netplay hosts.
  *
- * The host picks "Start in: Versus" in the launcher room (the framework's
- * psx_game_register_netplay_start_options, shown as the room's session
- * selector, disabled for guests). When the match boots, the host's own pad is
- * pressed for it through the boot screens to Versus character select:
+ * Offline: the launcher's footer checkbox "Start in Versus", beside "Skip
+ * launcher on boot" (psx_game_register_launcher_toggle, saved in
+ * settings.toml [launcher] title_toggle). Online: the host picks "Start in:
+ * Versus" in the room's Lobby Settings (psx_game_register_netplay_start_options,
+ * disabled for guests). Either way, when the game boots, player 1's own pad is
+ * pressed through the boot screens to Versus character select:
  *
  *   warning / intro FMV (mode 0)    CROSS+SQUARE+START (agree, skip)
  *   memory-card screen (mode 7)     CROSS (continue)
+ *   blank card: "Game Data Not     CROSS (continue)
+ *     Found" (mode 2)
  *   title menu (mode 1)             DOWN/UP until Versus is shown, then CROSS
  *   character select (mode 3, 2)    done; nothing more is pressed
  *   anything else (loading, fades)  wait
  *
- * Only the host's local pad changes (psx_game_register_netplay_local_pad),
- * before it is sent. Every peer receives and simulates that pad like any
- * other input, so both PCs stay in step and nothing else is synchronised.
- * Presses are ORed onto the host's real pad, so the host can still play.
+ * Offline the presses go onto P1's pad each frame
+ * (psx_game_register_offline_local_pad). Online only the host's local pad
+ * changes (psx_game_register_netplay_local_pad), before it is sent: every
+ * peer receives and simulates that pad like any other input, so both PCs stay
+ * in step and nothing else is synchronised. Presses are ORed onto the real
+ * pad, so the player can still press buttons.
  *
  * Decisions read the screen from RAM, not the clock, because the
  * memory-card screen differs between cards. Each press is held a few ticks,
@@ -26,8 +32,8 @@
  *   0x801E6D28  second word: 2 at character select (3 while loading)
  *   0x801E7024  title selection: 2 Arcade, 3 Versus, 4 Team (0x801EA94A
  *               holds the same index one press late, so it is not used)
- * Offline this never runs. PSX_NETPLAY_START_OPTION=1 picks it on the host
- * of a --netplay command-line session.
+ * PSX_NETPLAY_START_OPTION=1 picks it on the host of a --netplay
+ * command-line session.
  */
 #include "mod_plugins.h"
 
@@ -39,6 +45,7 @@
 #define TK_SUB_CHAR_SELECT  2u
 #define TK_MODE_BOOT        0u
 #define TK_MODE_TITLE       1u
+#define TK_MODE_LOAD_DATA   2u
 #define TK_MODE_CHAR_SELECT 3u
 #define TK_MODE_MEMCARD     7u
 #define TK_TITLE_VERSUS     3u
@@ -57,25 +64,32 @@ enum { TK_START_TITLE = 0, TK_START_VERSUS = 1 };
 
 static const char *const k_start_labels[] = { "Title screen", "Versus" };
 
-static uint32_t s_next_tick;
-static uint32_t s_press_end;
-static uint16_t s_press;
-static int s_done;
+typedef struct TkDriver {
+    uint32_t next_tick;
+    uint32_t press_end;
+    uint32_t last_tick;
+    uint16_t press;
+    int done;
+} TkDriver;
 
-static void tk_auto_versus_pad(uint32_t seat, uint32_t tick, uint16_t *buttons) {
-    (void)seat;
-    if (s_done) return;
-    if (psx_game_netplay_start_option() != TK_START_VERSUS) {
-        s_done = 1;
+static TkDriver s_net;
+static TkDriver s_offline;
+
+/* One frame of the boot-screen driver: ORs the current press onto *buttons. */
+static void tk_drive(TkDriver *d, uint32_t tick, uint16_t *buttons) {
+    if (tick < d->last_tick) {   /* a new session: start over */
+        TkDriver fresh = {0};
+        *d = fresh;
+    }
+    d->last_tick = tick;
+    if (d->done) return;
+    if (tick < d->press_end) {
+        *buttons = (uint16_t)(*buttons & ~d->press);
         return;
     }
-    if (tick < s_press_end) {
-        *buttons = (uint16_t)(*buttons & ~s_press);
-        return;
-    }
-    if (tick < s_next_tick) return;
+    if (tick < d->next_tick) return;
     if (tick >= TK_GIVE_UP_TICK) {
-        s_done = 1;
+        d->done = 1;
         return;
     }
     uint16_t press;
@@ -83,7 +97,7 @@ static void tk_auto_versus_pad(uint32_t seat, uint32_t tick, uint16_t *buttons) 
     switch (mode) {
     case TK_MODE_CHAR_SELECT:
         if (psx_mod_read_word(TK_SCREEN_SUB) == TK_SUB_CHAR_SELECT) {
-            s_done = 1;
+            d->done = 1;
             return;
         }
         return;   /* mode 3 also shows while the game loads */
@@ -93,6 +107,7 @@ static void tk_auto_versus_pad(uint32_t seat, uint32_t tick, uint16_t *buttons) 
               : sel < TK_TITLE_VERSUS  ? TK_BTN_DOWN : TK_BTN_UP;
         break;
     }
+    case TK_MODE_LOAD_DATA:   /* blank card: "Game Data Not Found, X Continue" */
     case TK_MODE_MEMCARD:
         press = TK_BTN_CROSS;
         break;
@@ -102,13 +117,29 @@ static void tk_auto_versus_pad(uint32_t seat, uint32_t tick, uint16_t *buttons) 
     default:
         return;   /* loading or a fade: wait */
     }
-    s_press = press;
-    s_press_end = tick + TK_PRESS_TICKS;
-    s_next_tick = tick + TK_WAIT_TICKS;
-    *buttons = (uint16_t)(*buttons & ~s_press);
+    d->press = press;
+    d->press_end = tick + TK_PRESS_TICKS;
+    d->next_tick = tick + TK_WAIT_TICKS;
+    *buttons = (uint16_t)(*buttons & ~press);
+}
+
+static void tk_auto_versus_netplay_pad(uint32_t seat, uint32_t tick, uint16_t *buttons) {
+    (void)seat;
+    if (psx_game_netplay_start_option() != TK_START_VERSUS) return;
+    tk_drive(&s_net, tick, buttons);
+}
+
+static void tk_auto_versus_offline_pad(uint32_t seat, uint32_t tick, uint16_t *buttons) {
+    if (seat != 0 || !psx_game_launcher_toggle()) return;
+    tk_drive(&s_offline, tick, buttons);
 }
 
 PSX_MOD_CONSTRUCTOR(tk_register_auto_versus) {
     (void)psx_game_register_netplay_start_options("Start in", k_start_labels, 2);
-    (void)psx_game_register_netplay_local_pad(tk_auto_versus_pad);
+    (void)psx_game_register_netplay_local_pad(tk_auto_versus_netplay_pad);
+    (void)psx_game_register_launcher_toggle(
+        "Start in Versus",
+        "Skip the warning, intro, memory-card screen and title menu and open on "
+        "Versus character select. Online, the host's room setting decides.");
+    (void)psx_game_register_offline_local_pad(tk_auto_versus_offline_pad);
 }
