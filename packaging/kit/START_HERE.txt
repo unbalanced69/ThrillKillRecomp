@@ -1,0 +1,28 @@
+Thrill Kill Recompiled @VERSION@ - build kit for Windows 10/11 x64
+
+This kit contains NO game code and NO game data. It builds a native PC
+version of Thrill Kill from YOUR OWN copy of the disc.
+
+You need
+  - Your Thrill Kill (USA, SLUS-00752) disc image as .cue + .bin.
+  - About 2 GB of free disk space and an internet connection the first time
+    (the build tools, about 200 MB, are downloaded once).
+
+Build (once)
+  1. Unzip this folder somewhere with a short path, for example
+     C:\Games\ThrillKill (no OneDrive or Program Files folders).
+  2. Double-click "Build Thrill Kill.bat".
+  3. Choose your .cue file when asked. The disc is checked, the game code
+     is recompiled from it and built. This takes a few minutes.
+
+Play
+  Double-click "Play Thrill Kill.bat". The launcher opens first: set up
+  controls, mods (widescreen, Unlock Everything, Clean Audio), online play
+  and "Start in Versus" there.
+
+Updating
+  Unzip a newer kit into a new folder and run "Build Thrill Kill.bat" again.
+  To keep your memory cards and settings, copy the "saves" folder and
+  build-release\settings.toml from the old folder into the new one.
+
+More: README.md, or https://github.com/unbalanced69/ThrillKillRecomp

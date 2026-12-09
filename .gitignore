@@ -96,7 +96,9 @@ starvation_dump.jsonl
 
 # Thrill Kill recomp: no disc-derived or machine-specific data, ever.
 /disc_probe*.json
-/.github/
+# .github: only the release workflow is tracked.
+/.github/*
+!/.github/workflows/
 *.ecm
 *.pbp
 /S[CL][UEP][SMD]_*

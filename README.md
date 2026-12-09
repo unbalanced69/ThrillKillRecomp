@@ -47,6 +47,22 @@ Known gaps: audio not compared against a reference, saves stored beside the exe 
 bound, 3-4 players tested only with scripted input (not yet with four real
 gamepads).
 
+## Quick start: release kit (Windows 10/11 x64)
+
+The [Releases](https://github.com/unbalanced69/ThrillKillRecomp/releases)
+page has a build kit, `ThrillKill-<version>-windows-kit.zip`. Like this
+repository it holds no game code; it builds the game from your disc without
+Git or any manual setup.
+
+1. Unzip it to a short path, for example `C:\Games\ThrillKill`.
+2. Run **Build Thrill Kill.bat** and choose your `.cue` (see the disc
+   requirements below). The first run downloads the RetroPorting toolchain
+   (about 200 MB, checked by SHA-256) into the kit's `toolchain\` folder, then
+   runs `scripts\setup.ps1`.
+3. Run **Play Thrill Kill.bat**.
+
+The rest of this section is for building from a git checkout.
+
 ## Requirements (Windows 10/11 x64)
 
 - Your own dump of *Thrill Kill (USA)* as `.cue` + `.bin` (one BIN holding the

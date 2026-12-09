@@ -260,6 +260,34 @@ maintainer paths). Treat it as background on the framework's design.
   with an empty memcard dir (that path visits mode 2). With it off, the run
   stays on the warning screen. Put `settings.toml` back afterwards.
 
+## Releases (build kit)
+
+- Releases are a **self-compile kit**, chosen by the owner (2026-12-09)
+  because rule 1 forbids the framework's bundled model (committed
+  `generated/` C, compiled game in the zip). The scaffold's
+  `scripts/package_release.sh`, `scripts/package_prebuilt_release.sh` and
+  `packaging/release.toml` are for that model and are not used.
+- `scripts/package_kit.py` zips `git ls-files --recurse-submodules` (tracked
+  files only, so nothing local can leak) plus `packaging/kit/` (the two
+  `.bat` files, `START_HERE.txt`) and `kit-version.txt` (every pinned SHA).
+  It refuses disc/card formats, the game's executable and overlay names,
+  this repo's local-only folders and files over 16 MB (framework test
+  fixtures under `psxrecomp/runtime/tests/` are allowed).
+- Player path: `Build Thrill Kill.bat` -> `scripts/install.ps1` (finds or
+  downloads the pinned cmake-clang-v1 into `toolchain\`, SHA-256 checked;
+  file picker for the `.cue`) -> `scripts/setup.ps1`. No Git needed:
+  `setup.ps1` falls back to the toolchain's busybox `bash`. When bumping the
+  toolchain, update `$TcVersion`, `$TcUrl`, `$TcSha256`, `$TcSize`.
+- `.github/workflows/release.yml`: a pushed tag `v<VERSION>` builds the kit on
+  ubuntu and publishes a GitHub Release (notes from
+  `packaging/kit/RELEASE_NOTES.md` plus generated notes). The tag must match
+  `VERSION`. A manual run only uploads the kit as a workflow artifact.
+- Every submodule commit must be pushed before tagging, or the runner's
+  recursive checkout fails.
+- Check: unzip a kit into a new folder and run `scripts\install.ps1 -Cue
+  <cue> -NoPause` with `USERPROFILE` pointed at an empty folder and `PATH`
+  without Git (forces the download and busybox bash).
+
 ## Environment (Windows)
 
 - Toolchain: RetroPorting `cmake-clang-v1` at `%USERPROFILE%\retcomm-toolchain`
