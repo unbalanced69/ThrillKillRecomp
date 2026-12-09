@@ -16,6 +16,13 @@
  *   character select (mode 3, 2)    done; nothing more is pressed
  *   anything else (loading, fades)  wait
  *
+ * After a match it starts again: once arena selection (mode 0x1D) has been
+ * followed by mode 3 for 600 ticks (loading, then the fight), the next title
+ * menu (mode 1, selection 2-6) is driven to Versus character select. That is
+ * where "No" on the rematch question, or quitting from pause, lands. Backing
+ * out of character select or arena selection is not a fight, so the title
+ * stays usable for Arcade, Options and the rest.
+ *
  * Offline the presses go onto P1's pad each frame
  * (psx_game_register_offline_local_pad). Online only the host's local pad
  * changes (psx_game_register_netplay_local_pad), before it is sent: every
@@ -30,7 +37,8 @@
  *   0x801E6D24  screen mode: 0 boot, 7 memory card, 1 title, 3 character
  *               select, others in between (13, and 3 while loading)
  *   0x801E6D28  second word: 2 at character select (3 while loading)
- *   0x801E7024  title selection: 2 Arcade, 3 Versus, 4 Team (0x801EA94A
+ *   0x801E7024  title selection: 2 Arcade, 3 Versus, 4 Team, 5 Practice,
+ *               6 Options (0x801EA94A
  *               holds the same index one press late, so it is not used)
  * PSX_NETPLAY_START_OPTION=1 picks it on the host of a --netplay
  * command-line session.
@@ -49,6 +57,8 @@
 #define TK_MODE_CHAR_SELECT 3u
 #define TK_MODE_MEMCARD     7u
 #define TK_TITLE_VERSUS     3u
+#define TK_TITLE_FIRST      2u   /* Arcade */
+#define TK_TITLE_LAST       6u   /* Options */
 
 #define TK_BTN_START    (1u << 3)
 #define TK_BTN_UP       (1u << 4)
@@ -58,7 +68,9 @@
 
 #define TK_PRESS_TICKS  6u
 #define TK_WAIT_TICKS   45u   /* after a press starts: delay (up to ~12) + reaction */
-#define TK_GIVE_UP_TICK 7200u /* two minutes: never drive a match past boot */
+#define TK_GIVE_UP_TICKS 7200u /* two minutes after arming: never drive into a match */
+#define TK_MODE_ARENA     0x1Du  /* arena selection */
+#define TK_FIGHT_TICKS    600u   /* mode-3 ticks after arena selection that count as a fight */
 
 enum { TK_START_TITLE = 0, TK_START_VERSUS = 1 };
 
@@ -68,8 +80,12 @@ typedef struct TkDriver {
     uint32_t next_tick;
     uint32_t press_end;
     uint32_t last_tick;
+    uint32_t armed_tick;   /* when driving (re)started: the give-up clock */
+    uint32_t fight_ticks;  /* mode-3 ticks since arena selection */
     uint16_t press;
-    int done;
+    int done;              /* at character select: watching, not driving */
+    int arena_seen;
+    int fought;
 } TkDriver;
 
 static TkDriver s_net;
@@ -82,13 +98,40 @@ static void tk_drive(TkDriver *d, uint32_t tick, uint16_t *buttons) {
         *d = fresh;
     }
     d->last_tick = tick;
-    if (d->done) return;
+    if (d->done) {
+        /* Watch for a finished match. A fight is arena selection followed by
+         * mode 3 (loading, then the fight) for TK_FIGHT_TICKS; backing out to
+         * character select clears it. When the title screen shows after a
+         * fight ("No" on rematch, or quit from pause), drive to Versus again.
+         * Backing out to the title without a fight is left alone. */
+        const uint32_t mode = psx_mod_read_word(TK_SCREEN_MODE);
+        if (mode == TK_MODE_ARENA) {
+            d->arena_seen = 1;
+        } else if (mode == TK_MODE_CHAR_SELECT) {
+            if (psx_mod_read_word(TK_SCREEN_SUB) == TK_SUB_CHAR_SELECT) {
+                d->arena_seen = 0;
+                d->fight_ticks = 0;
+            } else if (d->arena_seen && ++d->fight_ticks >= TK_FIGHT_TICKS) {
+                d->fought = 1;
+            }
+        } else if (mode == TK_MODE_TITLE && d->fought &&
+                   psx_mod_read_byte(TK_TITLE_SELECTION) >= TK_TITLE_FIRST &&
+                   psx_mod_read_byte(TK_TITLE_SELECTION) <= TK_TITLE_LAST) {
+            d->done = 0;
+            d->fought = 0;
+            d->arena_seen = 0;
+            d->fight_ticks = 0;
+            d->armed_tick = tick;
+            d->next_tick = tick + TK_WAIT_TICKS;  /* let the title settle */
+        }
+        return;
+    }
     if (tick < d->press_end) {
         *buttons = (uint16_t)(*buttons & ~d->press);
         return;
     }
     if (tick < d->next_tick) return;
-    if (tick >= TK_GIVE_UP_TICK) {
+    if (tick - d->armed_tick >= TK_GIVE_UP_TICKS) {
         d->done = 1;
         return;
     }

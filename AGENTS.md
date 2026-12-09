@@ -234,8 +234,22 @@ maintainer paths). Treat it as background on the framework's design.
   Mode 3 also shows during loading with another second word, and
   `0x801EA94A` holds the title index one press late: neither may be used.
   Other modes wait. Each press is held 6 ticks, then 45 ticks pass before the
-  next look (input delay up to 12 plus the menu's reaction). It gives up at
-  tick 7200.
+  next look (input delay up to 12 plus the menu's reaction). It gives up 7200
+  ticks after (re)arming.
+- After a match it re-arms: at character select it keeps watching. Mode
+  `0x1D` (a short transition into or out of arena selection) followed by 600
+  ticks of mode 3 (arena selection, loading and the fight all show mode 3)
+  marks a fight; character select (3/2) clears it. The next title menu (mode
+  1 with `0x801E7024` in 2-6) after a fight is driven to Versus again. Pause >
+  Quit > Yes goes mode 0 (boot screen) -> title with Arcade selected; the
+  driver then reached Versus character select (`work/vs_quit.txt`, frame
+  8818). Back from character select stays on the title (`work/vs_back.txt`;
+  the attract demo that starts after ~1700 idle frames does not count as a
+  fight). Not reproduced: a match that ends by a kill and the rematch
+  question, because scripted fights never finished (holding P1's kill meter
+  `0x800DB7AC` at 100, the published Final Beta code, plus hits and chords
+  did not end a 1v1). The rematch "No" path is assumed to land on the title
+  menu, as the owner described.
 - Check: two-peer loopback run with empty input scripts and
   `PSX_NETPLAY_START_OPTION=1` on slot 0 only: Versus character select by
   frame 2400 in delay D=4, D=12 and rollback, frames and `live dig` equal

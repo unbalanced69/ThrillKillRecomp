@@ -150,8 +150,12 @@ Arcade Mode is one human against computer opponents.
 **Start in Versus.** Tick **Start in Versus** at the bottom of the launcher,
 next to **Skip launcher on boot**, and the game skips the warning screen,
 intro, memory-card screens and title menu by itself and opens on Versus
-character select. It is saved with your settings; untick it to boot to the
-title screen as usual. Online, the host's room setting decides instead.
+character select. After a match, when the game returns to the title screen
+("No" on the rematch question, or Quit from the pause menu), it goes straight
+back to Versus character select too. Backing out of character select without
+fighting leaves you on the title screen, so Arcade and Options stay reachable.
+It is saved with your settings; untick it to boot to the title screen as
+usual. Online, the host's room setting decides instead.
 
 Every keyboard player starts with the same keys. To share one keyboard,
 give each player different keys in the launcher's Controls page. Turning off
@@ -195,7 +199,8 @@ and a disc that passes `setup.ps1`'s checksum check.
 **Start in Versus.** Before starting, the host can open the room's **Lobby
 Settings** and set **Start in** to **Versus**. The match then skips the
 warning screen, intro, memory-card screens and title menu by itself and opens
-on Versus character select for both players. The default, **Title screen**,
+on Versus character select for both players, and returns there after each
+match that ends on the title screen. The default, **Title screen**,
 starts at boot as usual. Only the host can change it.
 
 **Smoothness.** Rooms start with rollback off ("Disable Rollback" ticked).
