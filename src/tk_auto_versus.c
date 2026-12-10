@@ -3,9 +3,10 @@
  *
  * Offline: the launcher's footer checkbox "Start in Versus", beside "Skip
  * launcher on boot" (psx_game_register_launcher_toggle, saved in
- * settings.toml [launcher] title_toggle). Online: the host picks "Start in:
- * Versus" in the room's Lobby Settings (psx_game_register_netplay_start_options,
- * disabled for guests). Either way, when the game boots, player 1's own pad is
+ * settings.toml [launcher] title_toggle). Online: the host's checkbox, or
+ * "Start in: Versus" in the room's Lobby Settings
+ * (psx_game_register_netplay_start_options, disabled for guests); a guest
+ * never drives. Either way, when the game boots, player 1's own pad is
  * pressed through the boot screens to Versus character select:
  *
  *   warning / intro FMV (mode 0)    CROSS+SQUARE+START (agree, skip)
@@ -166,9 +167,12 @@ static void tk_drive(TkDriver *d, uint32_t tick, uint16_t *buttons) {
     *buttons = (uint16_t)(*buttons & ~press);
 }
 
+/* Online only the host (seat 0) drives, when its room says "Start in: Versus"
+ * or its launcher checkbox is ticked. A guest never drives, whatever its own
+ * checkbox says: its presses would reach the host's game too. */
 static void tk_auto_versus_netplay_pad(uint32_t seat, uint32_t tick, uint16_t *buttons) {
-    (void)seat;
-    if (psx_game_netplay_start_option() != TK_START_VERSUS) return;
+    if (seat != 0) return;
+    if (psx_game_netplay_start_option() != TK_START_VERSUS && !psx_game_launcher_toggle()) return;
     tk_drive(&s_net, tick, buttons);
 }
 
@@ -183,6 +187,7 @@ PSX_MOD_CONSTRUCTOR(tk_register_auto_versus) {
     (void)psx_game_register_launcher_toggle(
         "Start in Versus",
         "Skip the warning, intro, memory-card screen and title menu and open on "
-        "Versus character select. Online, the host's room setting decides.");
+        "Versus character select, and return there after each match. Online "
+        "this applies when you host (or set the room's Start in to Versus).");
     (void)psx_game_register_offline_local_pad(tk_auto_versus_offline_pad);
 }

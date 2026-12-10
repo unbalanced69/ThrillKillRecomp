@@ -34,6 +34,19 @@ BANNED_NAMES = re.compile(r"(^|/)(SLUS_007\.52|GAME\.EXE|K[A-Z]{3}\.BIN)$", re.I
 # are not game data.
 ALLOWED_PREFIX = ("psxrecomp/runtime/tests/",)
 MAX_FILE = 16 * 1024 * 1024
+# Zip entries carry a time with no time zone, and unzip treats it as local
+# time. Stamped in UTC on the CI runner, every file lands hours in the FUTURE
+# west of UTC, and CMake/Ninja then re-run configure forever ("Re-running
+# CMake..."). A fixed date in the past avoids that and makes the zip
+# reproducible.
+ENTRY_TIME = (2000, 1, 1, 0, 0, 0)
+
+
+def add(z, arcname, data, mode=0o644):
+    info = zipfile.ZipInfo(arcname, date_time=ENTRY_TIME)
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.external_attr = (mode & 0xFFFF) << 16
+    z.writestr(info, data, compresslevel=9)
 
 KIT_FILES = {  # source in packaging/kit/ -> path in the zip
     "Build Thrill Kill.bat": "Build Thrill Kill.bat",
@@ -93,15 +106,15 @@ def main():
             p = os.path.join(ROOT, f)
             if os.path.islink(p) or not os.path.isfile(p):
                 continue  # submodule gitlinks and deleted-but-tracked paths
-            z.write(p, f"{name}/{f}")
+            add(z, f"{name}/{f}", open(p, "rb").read(), os.stat(p).st_mode)
             n += 1
         for src, dst in KIT_FILES.items():
             data = open(os.path.join(ROOT, "packaging", "kit", src), "rb").read()
             if src.endswith((".txt", ".bat")):  # CRLF whatever the checkout did
                 data = data.replace(b"@VERSION@", version.encode())
                 data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
-            z.writestr(f"{name}/{dst}", data)
-        z.writestr(f"{name}/kit-version.txt",
+            add(z, f"{name}/{dst}", data)
+        add(z, f"{name}/kit-version.txt",
                    f"Thrill Kill Recompiled {version}\r\n" +
                    "".join(f"{k} {v}\r\n" for k, v in rev.items()))
     os.replace(tmp, out)

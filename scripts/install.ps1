@@ -38,6 +38,17 @@ Write-Host "This kit contains no game code or data. It needs your own Thrill Kil
 Write-Host "disc image (.cue + .bin) and builds the game on this PC (a few minutes)."
 Write-Host ""
 
+# --- file dates -----------------------------------------------------------
+# A zip made in another time zone can unpack with dates in the future; CMake
+# and Ninja then re-run configure forever ("Re-running CMake..."). Bring any
+# such file back to now. Skips the downloaded toolchain and the build output.
+Step "File dates"
+$now = Get-Date
+$future = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Force -ErrorAction SilentlyContinue |
+    Where-Object { $_.LastWriteTime -gt $now -and $_.FullName -notmatch '\\(toolchain|build-release|build-recompiler|ThrillKill)\\' })
+foreach ($f in $future) { try { $f.LastWriteTime = $now } catch { } }
+Write-Host "  $($future.Count) file(s) had future dates"
+
 # --- toolchain ------------------------------------------------------------
 Step "Toolchain"
 function Test-Toolchain([string]$d) { $d -and (Test-Path "$d\bin\cmake.exe") -and (Test-Path "$d\python\python.exe") }

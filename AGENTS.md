@@ -102,6 +102,11 @@ maintainer paths). Treat it as background on the framework's design.
   a game-owned hook on guest VBlank that runs only in netplay sessions, on
   both peers at the same guest instant. Offline it never runs;
   `PSX_GAME_FILTER_OFFLINE_PROBE=1` forces it on to test it offline.
+- Every netplay room says so under the players table, for host and guests:
+  `psx_game_register_netplay_lobby_note` (framework) ->
+  `recomp_launcher_set_lobby_note` (recomp-ui, `RECOMP_LAUNCHER_HAS_LOBBY_NOTE`,
+  branch `feature/title-footer-toggle`), drawn in the accent colour after the
+  seat table. Text set in `src/tk_unlock_all.c`.
 - Check: `work/cycle_chars.txt`-style run (Versus, P1 LEFT x14 at character
   select): 11 fighters with the cheat, 8 without. The first LEFT (frame 3660)
   shows Marukka when unlocked, Cleetus when not. Online check: the
@@ -250,6 +255,13 @@ maintainer paths). Treat it as background on the framework's design.
   `0x800DB7AC` at 100, the published Final Beta code, plus hits and chords
   did not end a 1v1). The rematch "No" path is assumed to land on the title
   menu, as the owner described.
+- The host's launcher checkbox (below) also turns it on online: the netplay
+  hook drives when seat 0 has the room option at Versus OR
+  `psx_game_launcher_toggle()` set. Seats other than 0 never drive, whatever
+  their checkbox says (their presses would reach the host's game too).
+  Check: two-peer run with `title_toggle = true` (both peers read the same
+  `build-release\settings.toml`) and no `PSX_NETPLAY_START_OPTION`: Versus
+  character select by frame 1500 on both, frames equal (`work/av5-p*`).
 - Check: two-peer loopback run with empty input scripts and
   `PSX_NETPLAY_START_OPTION=1` on slot 0 only: Versus character select by
   frame 2400 in delay D=4, D=12 and rollback, frames and `live dig` equal
@@ -264,7 +276,8 @@ maintainer paths). Treat it as background on the framework's design.
   title_toggle`. The presses come from a
   `psx_game_register_offline_local_pad` callback on P1's pad, which the
   runtime calls on both the real-pad path and the override path (capture
-  runs, input scripts, debug-server `press`), never during netplay.
+  runs, input scripts, debug-server `press`), never during netplay (online
+  the netplay hook reads the same checkbox for the host).
 - The checkbox itself is a general recomp-ui hook,
   `recomp_launcher_set_footer_toggle` (`RECOMP_LAUNCHER_HAS_FOOTER_TOGGLE`),
   on branch `feature/title-footer-toggle` of the `recomp-ui/` submodule.
@@ -312,6 +325,13 @@ maintainer paths). Treat it as background on the framework's design.
   `VERSION`. A manual run only uploads the kit as a workflow artifact.
 - Every submodule commit must be pushed before tagging, or the runner's
   recursive checkout fails.
+- Zip entry times have no time zone and unzip reads them as local time. The
+  0.1.0-0.1.3 kits were stamped in UTC on the runner, so west of UTC every
+  file unpacked hours in the future and CMake/Ninja looped on "Re-running
+  CMake...". `package_kit.py` now stamps every entry 2000-01-01, and
+  `install.ps1` first resets any future-dated file in the kit to now. Checked
+  with the published 0.1.3 zip unpacked by `Expand-Archive` at UTC-6: 3943
+  files reset, build done in 8 minutes, no re-run.
 - Check: unzip a kit into a new folder and run `scripts\install.ps1 -Cue
   <cue> -NoPause` with `USERPROFILE` pointed at an empty folder and `PATH`
   without Git (forces the download and busybox bash).

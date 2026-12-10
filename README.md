@@ -155,7 +155,9 @@ character select. After a match, when the game returns to the title screen
 back to Versus character select too. Backing out of character select without
 fighting leaves you on the title screen, so Arcade and Options stay reachable.
 It is saved with your settings; untick it to boot to the title screen as
-usual. Online, the host's room setting decides instead.
+usual. Online it applies when you host: the room starts in Versus if the
+host's box is ticked or the room's Start in setting is Versus. A guest's box
+has no effect; the guest follows the host.
 
 Every keyboard player starts with the same keys. To share one keyboard,
 give each player different keys in the launcher's Controls page. Turning off

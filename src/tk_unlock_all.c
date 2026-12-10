@@ -52,4 +52,7 @@ PSX_MOD_CONSTRUCTOR(tk_register_unlock_all_plugin) {
      * this is a game-owned hook; it runs on guest VBlank on both peers at the
      * same instant, keeping the simulations identical. */
     (void)psx_game_register_netplay_vblank(tk_unlock_all_vblank);
+    (void)psx_game_register_netplay_lobby_note(
+        "Unlock Everything is on automatically for online matches: all 11 "
+        "fighters and every arena are open to both players.");
 }
