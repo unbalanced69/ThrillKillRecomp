@@ -83,7 +83,7 @@ The rest of this section is for building from a git checkout.
   [RetroPorting-Toolchains releases](https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases)
   and unzip it to `%USERPROFILE%\retcomm-toolchain` (or set
   `PSXRECOMP_TOOLCHAIN_DIR`).
-- About 15 GB free disk and 8 GB+ RAM. The generated C is ~3 million lines.
+- About 200 MB free disk and 8 GB+ RAM. The generated C is ~3 million lines.
 
 No BIOS dump is needed: the build uses the bundled open-source OpenBIOS.
 
