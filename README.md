@@ -1,5 +1,4 @@
 # Thrill Kill — Recompiled
-<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
 A native PC build of *Thrill Kill* (PlayStation, USA, SLUS-00752). The game's
 MIPS executables are statically recompiled to C by
