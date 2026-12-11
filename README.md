@@ -1,5 +1,7 @@
 # Thrill Kill — Recompiled
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A native PC build of *Thrill Kill* (PlayStation, USA, SLUS-00752). The game's
 MIPS executables are statically recompiled to C by
 [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) and linked
@@ -50,7 +52,7 @@ gamepads).
 ## Quick start: release kit (Windows 10/11 x64)
 
 The [Releases](https://github.com/unbalanced69/ThrillKillRecomp/releases)
-page has a build kit, `ThrillKill-<version>-windows-kit.zip`. Like this
+page has a build kit, `ThrillKill-<version>-windows-x64-kit.zip`. Like this
 repository it holds no game code; it builds the game from your disc without
 Git or any manual setup.
 
@@ -69,6 +71,19 @@ and your settings in `ThrillKill\settings.toml`. Running the build again
 replaces the game files and keeps those. The folder holds code compiled from
 your disc: it is for your own use, do not share it. `build-release\` only
 holds the build itself.
+
+### With RecompLauncher (Windows only)
+
+The kit carries a `recomplauncher.json`, so
+[RecompLauncher](https://recomplauncher.com) can install it, ask for your
+`.cue`, build the game without a window (`scripts\recomplauncher-prepare.cmd`,
+which runs `install.ps1 -RecompLauncher`) and start it. Its setup step builds
+into the kit's `ThrillKill\` folder like **Build Thrill Kill.bat**, skips the
+shortcuts, and after an update rebuilds only when the kit changed. Play passes
+your disc with `--disc`; the game page has "Start in Versus" and a choice to
+skip Thrill Kill's own launcher (which has online play, controls and mods).
+The setup step is PowerShell and the build needs the Windows toolchain, so this
+works on Windows only: Linux, Proton and the Steam Deck are untested.
 
 The rest of this section is for building from a git checkout.
 
