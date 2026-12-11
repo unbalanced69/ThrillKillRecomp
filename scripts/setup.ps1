@@ -37,7 +37,9 @@ $KnownExeSha1 = @{
 }
 
 function Step([string]$m) { Write-Host "== $m ==" -ForegroundColor Cyan }
-function Fail([string]$m) { Write-Host "setup: $m" -ForegroundColor Red; exit 1 }
+# Exit 3 = the disc image is wrong or incomplete (install.ps1 -RecompLauncher
+# reports it as the player's pick); anything else is 1.
+function Fail([string]$m, [int]$code = 1) { Write-Host "setup: $m" -ForegroundColor Red; exit $code }
 function Run([string]$exe, [string[]]$argv) {
     & $exe @argv
     if ($LASTEXITCODE -ne 0) { Fail "$exe $($argv -join ' ') exited $LASTEXITCODE" }
@@ -91,18 +93,18 @@ Run bash @("$Fw/tools/ci/build_emitters.sh".Replace("\", "/"), "--jobs", "$jobs"
 
 # --- disc -----------------------------------------------------------------
 Step "Disc"
-if (-not (Test-Path -LiteralPath $Cue)) { Fail "cue not found: $Cue" }
+if (-not (Test-Path -LiteralPath $Cue)) { Fail "cue not found: $Cue" 3 }
 $CueAbs = (Resolve-Path -LiteralPath $Cue).Path
 $trackLine = Select-String -LiteralPath $CueAbs -Pattern 'FILE\s+"(.+)"' | Select-Object -First 1
-if (-not $trackLine) { Fail "no FILE line in $CueAbs" }
+if (-not $trackLine) { Fail "no FILE line in $CueAbs" 3 }
 $Bin = Join-Path (Split-Path -Parent $CueAbs) $trackLine.Matches[0].Groups[1].Value
-if (-not (Test-Path -LiteralPath $Bin)) { Fail "data track missing: $Bin" }
+if (-not (Test-Path -LiteralPath $Bin)) { Fail "data track missing: $Bin" 3 }
 
 $skip = $env:TK_SKIP_VERIFY -eq "1"
 if (-not $skip) {
     Write-Host "  hashing data track (SHA-1)..."
     $h = (Get-FileHash -LiteralPath $Bin -Algorithm SHA1).Hash.ToLower()
-    if ($h -ne $KnownTrackSha1) { Fail "data track SHA-1 $h is not the known USA release ($KnownTrackSha1). Set TK_SKIP_VERIFY=1 to try anyway." }
+    if ($h -ne $KnownTrackSha1) { Fail "data track SHA-1 $h is not the known USA release ($KnownTrackSha1). Set TK_SKIP_VERIFY=1 to try anyway." 3 }
     Write-Host "  data track OK"
 }
 
@@ -116,8 +118,8 @@ foreach ($l in $lines) {
     if ($parts[0] -eq "boot") { continue }
     $want = $KnownExeSha1[$parts[0]]
     if ($skip) { continue }
-    if (-not $want) { Fail "unexpected executable $($parts[0]) on disc; set TK_SKIP_VERIFY=1 to continue" }
-    if ($parts[1] -ne $want) { Fail "$($parts[0]) SHA-1 $($parts[1]) != $want" }
+    if (-not $want) { Fail "unexpected executable $($parts[0]) on disc; set TK_SKIP_VERIFY=1 to continue" 3 }
+    if ($parts[1] -ne $want) { Fail "$($parts[0]) SHA-1 $($parts[1]) != $want" 3 }
 }
 
 # --- recompile ------------------------------------------------------------

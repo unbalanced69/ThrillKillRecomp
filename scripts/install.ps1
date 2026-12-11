@@ -6,12 +6,18 @@
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 [-Cue "C:\path\Thrill Kill (USA).cue"]
 #     -NoPause   do not wait for Enter at the end (unattended runs)
+#     -RecompLauncher  RecompLauncher's setup step (recomplauncher.json
+#                prepare, via scripts\recomplauncher-prepare.cmd): no window
+#                or questions, "progress <0-1> <text>" lines, "wrong-input
+#                game <reason>" for a wrong disc, no shortcuts, and
+#                "progress 1 Already built" when this kit was already built
+#                from this disc. Implies -NoPause.
 #
 # Environment:
 #   PSXRECOMP_TOOLCHAIN_DIR  use this toolchain instead of finding or downloading one
 #   JOBS                     build parallelism (setup.ps1 picks one per 4 GB of RAM)
 [CmdletBinding()]
-param([string]$Cue, [switch]$NoPause)
+param([string]$Cue, [switch]$NoPause, [switch]$RecompLauncher)
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest is very slow with the progress bar
@@ -25,7 +31,11 @@ $TcUrl = "https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/release
 $TcSha256 = "28da9742385e7ff875b3d9311e8ed89dbdc84f27b6ecba2bc0d0acc11f6d2b4d"
 $TcSize = 209497009
 
-function Step([string]$m) { Write-Host "== $m ==" -ForegroundColor Cyan }
+if ($RecompLauncher) { $NoPause = $true }
+function Step([string]$m, [double]$p = -1) {
+    Write-Host "== $m ==" -ForegroundColor Cyan
+    if ($RecompLauncher -and $p -ge 0) { [Console]::Out.WriteLine(("progress {0} {1}" -f $p.ToString([Globalization.CultureInfo]::InvariantCulture), $m)) }
+}
 function Fail([string]$m) {
     Write-Host "install: $m" -ForegroundColor Red
     if (-not $NoPause) { Read-Host "Press Enter to close" | Out-Null }
@@ -38,11 +48,34 @@ Write-Host "This kit contains no game code or data. It needs your own Thrill Kil
 Write-Host "disc image (.cue + .bin) and builds the game on this PC (a few minutes)."
 Write-Host ""
 
+# --- already built? (RecompLauncher) ---------------------------------------
+# RecompLauncher runs this step again after every release it installs. When
+# ThrillKill\ was built by this kit from this same disc, there is nothing to do.
+# The stamp is removed before a build starts and written only once it ends.
+$Stamp = Join-Path $Root "ThrillKill\recomplauncher-build.txt"
+$StampText = $null
+if ($RecompLauncher) {
+    if (-not $Cue -or -not (Test-Path -LiteralPath $Cue -PathType Leaf) -or $Cue -notmatch '\.cue$') {
+        [Console]::Out.WriteLine("wrong-input game Pick the .cue file of your Thrill Kill (USA) disc image, with its .bin beside it.")
+        exit 3
+    }
+    $cueItem = Get-Item -LiteralPath $Cue
+    $kitVer = Join-Path $Root "kit-version.txt"
+    $ver = if (Test-Path $kitVer) { (Get-Content -Raw $kitVer).Trim() } else { "no kit-version.txt" }
+    $StampText = "$ver`n$($cueItem.FullName)`n$($cueItem.Length) $($cueItem.LastWriteTimeUtc.Ticks)"
+    $builtExe = Join-Path $Root "ThrillKill\Thrill_Kill.exe"
+    if ((Test-Path $builtExe) -and (Test-Path $Stamp) -and ((Get-Content -Raw $Stamp).Trim() -eq $StampText.Trim())) {
+        [Console]::Out.WriteLine("progress 1 Already built")
+        exit 0
+    }
+    if (Test-Path $Stamp) { Remove-Item -Force $Stamp }
+}
+
 # --- file dates -----------------------------------------------------------
 # A zip made in another time zone can unpack with dates in the future; CMake
 # and Ninja then re-run configure forever ("Re-running CMake..."). Bring any
 # such file back to now. Skips the downloaded toolchain and the build output.
-Step "File dates"
+Step "File dates" 0.02
 $now = Get-Date
 $future = @(Get-ChildItem -LiteralPath $Root -Recurse -File -Force -ErrorAction SilentlyContinue |
     Where-Object { $_.LastWriteTime -gt $now -and $_.FullName -notmatch '\\(toolchain|build-release|build-recompiler|ThrillKill)\\' })
@@ -50,7 +83,7 @@ foreach ($f in $future) { try { $f.LastWriteTime = $now } catch { } }
 Write-Host "  $($future.Count) file(s) had future dates"
 
 # --- toolchain ------------------------------------------------------------
-Step "Toolchain"
+Step "Toolchain" 0.05
 function Test-Toolchain([string]$d) { $d -and (Test-Path "$d\bin\cmake.exe") -and (Test-Path "$d\python\python.exe") }
 $tc = $null
 foreach ($cand in @($env:PSXRECOMP_TOOLCHAIN_DIR, (Join-Path $Root "toolchain"), "$env:USERPROFILE\retcomm-toolchain")) {
@@ -93,7 +126,7 @@ if ($tc) {
 $env:PSXRECOMP_TOOLCHAIN_DIR = $tc
 
 # --- disc -----------------------------------------------------------------
-Step "Disc"
+Step "Disc" 0.2
 if (-not $Cue) {
     $remembered = Join-Path $Root "disc.cfg"
     Add-Type -AssemblyName System.Windows.Forms
@@ -110,15 +143,27 @@ if (-not $Cue) {
 Write-Host "  $Cue"
 
 # --- recompile and build ------------------------------------------------
+if ($RecompLauncher) { [Console]::Out.WriteLine("progress 0.25 Recompiling and building the game (several minutes)") }
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "setup.ps1") $Cue
+if ($LASTEXITCODE -eq 3 -and $RecompLauncher) {
+    [Console]::Out.WriteLine("wrong-input game This is not the Thrill Kill (USA) disc image this build needs, or its .bin is missing.")
+    exit 3
+}
 if ($LASTEXITCODE -ne 0) { Fail "the build stopped (see the messages above)" }
 
 # --- tidy play folder -----------------------------------------------------
 # Only what the game needs, away from build-release's clutter. Rerunning keeps
 # the player's settings and memory cards there.
-Step "Play folder"
+Step "Play folder" 0.95
 & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot "make_play_folder.ps1") -Dest (Join-Path $Root "ThrillKill")
 if ($LASTEXITCODE -ne 0) { Fail "could not make the ThrillKill play folder" }
+
+if ($RecompLauncher) {
+    if (-not (Test-Path (Join-Path $Root "ThrillKill\Thrill_Kill.exe"))) { Fail "Thrill_Kill.exe not found in the ThrillKill play folder" }
+    [IO.File]::WriteAllText($Stamp, $StampText + "`n")
+    [Console]::Out.WriteLine("progress 1 Thrill Kill is built")
+    exit 0
+}
 
 # --- shortcuts to the game ------------------------------------------------
 # The exe finds its disc (disc.cfg) and game.toml beside itself, so a plain
