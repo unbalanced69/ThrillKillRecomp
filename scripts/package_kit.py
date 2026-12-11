@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package the Windows build kit: dist/ThrillKill-<version>-windows-kit.zip.
+"""Package the Windows build kit: dist/ThrillKill-<version>-windows-x64-kit.zip.
 
 The kit is this repository and all of its submodules, tracked files only
 (git ls-files --recurse-submodules), plus the player-facing files from
@@ -96,7 +96,7 @@ def main():
         sha, path = l[1:].split()[:2]
         rev[path] = sha
 
-    name = f"ThrillKill-{version}-windows-kit"
+    name = f"ThrillKill-{version}-windows-x64-kit"
     os.makedirs(a.out, exist_ok=True)
     out = os.path.join(a.out, name + ".zip")
     tmp = out + ".part"
@@ -106,7 +106,10 @@ def main():
             p = os.path.join(ROOT, f)
             if os.path.islink(p) or not os.path.isfile(p):
                 continue  # submodule gitlinks and deleted-but-tracked paths
-            add(z, f"{name}/{f}", open(p, "rb").read(), os.stat(p).st_mode)
+            data = open(p, "rb").read()
+            if f.endswith((".cmd", ".bat")):  # cmd.exe wants CRLF, the CI checkout has LF
+                data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+            add(z, f"{name}/{f}", data, os.stat(p).st_mode)
             n += 1
         for src, dst in KIT_FILES.items():
             data = open(os.path.join(ROOT, "packaging", "kit", src), "rb").read()
