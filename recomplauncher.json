@@ -1,0 +1,74 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Thrill Kill Recompiled",
+  "repo": "unbalanced69/ThrillKillRecomp",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Your Thrill Kill (USA, SLUS-00752) disc image: pick the .cue file, with its .bin beside it.",
+      "help": "The leaked USA \"Final Beta\" build. The game is built from it on this PC, and it reads the disc while you play.",
+      "formats": [{ "type": "file", "extensions": ["cue"] }],
+      "check": { "iso9660": "SLUS_007.52", "ids": ["SLUS-00752"] }
+    }
+  ],
+  "prepare": {
+    "program": ["scripts/recomplauncher-prepare.cmd"],
+    "args": ["{input:game}"],
+    "label": "Building Thrill Kill from your disc (about 10 minutes the first time)",
+    "done": ["{install}/ThrillKill/Thrill_Kill.exe", "{install}/ThrillKill/recomplauncher-build.txt"]
+  },
+  "start": {
+    "program": ["ThrillKill/Thrill_Kill.exe"],
+    "args": ["--disc", "{input:game}"],
+    "env": { "RECOMP_UI_KEYBOARD_PROFILES_DIR": "{data}/keyboard-profiles" }
+  },
+  "saves": [
+    "{install}/ThrillKill/saves",
+    "{install}/ThrillKill/settings.toml",
+    "{install}/ThrillKill/keybinds.ini",
+    "{data}/keyboard-profiles"
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [{ "path": "{install}/ThrillKill/settings.toml" }]
+    }
+  ],
+  "settings": [
+    {
+      "id": "versus",
+      "label": "Start in Versus",
+      "help": "Skips the intro and title menu and opens on Versus character select, and goes back there after each match.",
+      "choices": [
+        { "label": "Off", "set": { "launcher/title_toggle": "false" } },
+        { "label": "On", "set": { "launcher/title_toggle": "true" } }
+      ],
+      "defaults": { "launcher/title_toggle": "false" }
+    },
+    {
+      "id": "own_launcher",
+      "label": "Thrill Kill's own launcher",
+      "in": "args",
+      "help": "Its window has online play, controls, video options and mods. Skipped, Play goes straight into the game.",
+      "choices": [
+        { "label": "Show it", "args": [] },
+        { "label": "Skip it", "args": ["--no-launcher"] }
+      ]
+    }
+  ],
+  "folders": {
+    "game": [{ "path": "{install}/ThrillKill" }],
+    "saves": [{ "path": "{install}/ThrillKill/saves" }],
+    "mods": [{ "path": "{install}/ThrillKill/mods" }],
+    "logs": [{ "path": "{data}/logs" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Memory Cards Folder", "open": "saves" },
+    { "id": "mods", "label": "Open Mods Folder", "open": "mods" }
+  ],
+  "system": {
+    "windows": { "version": "10" }
+  }
+}

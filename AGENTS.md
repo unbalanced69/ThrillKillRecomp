@@ -336,6 +336,56 @@ maintainer paths). Treat it as background on the framework's design.
   <cue> -NoPause` with `USERPROFILE` pointed at an empty folder and `PATH`
   without Git (forces the download and busybox bash).
 
+## RecompLauncher
+
+- `recomplauncher.json` (repo root, so the kit zip carries it at the top of
+  its folder) follows https://github.com/elripalda/RecompLauncher
+  `docs/ADD-SUPPORT.md` and `DEVELOPERS.md`. Validate it against
+  `docs/recomplauncher.schema.json` there after every change.
+- Input `game`: the `.cue` (the label names .cue, so `{input:game}` is the
+  sheet, not the .bin), checked by `iso9660` SLUS_007.52 and `ids`
+  SLUS-00752. No `dumps`: this "Final Beta" leak is not on Redump.
+- `prepare`: `scripts/recomplauncher-prepare.cmd <cue>` ->
+  `install.ps1 -RecompLauncher`: no window or questions, `progress` lines,
+  no shortcuts, `wrong-input game ...` when the pick is not a .cue or
+  `setup.ps1` exits 3 (its disc checks: cue, FILE line, data track, SHA-1s).
+  `ThrillKill\recomplauncher-build.txt` (kit-version.txt + cue path, size,
+  mtime) is removed before a build and written after it; when it matches and
+  `ThrillKill\Thrill_Kill.exe` exists the step prints `progress 1 Already
+  built` and exits 0 (the launcher reruns the step after every release).
+  `done` lists both files. No `keeps_copy`: the game reads the disc while it
+  plays, so Play passes it (`--disc {input:game}`).
+- The build goes in `{install}` (kit folder: `toolchain\`, `build-*`,
+  `generated\`, `disc\`, `ThrillKill\`), none of which the kit ships, so
+  updates keep it. `saves` lists `ThrillKill\saves`, `settings.toml`,
+  `keybinds.ini` and `{data}/keyboard-profiles` (recomp-ui's named keyboard
+  profiles, moved there from `%APPDATA%` by `start.env`
+  `RECOMP_UI_KEYBOARD_PROFILES_DIR`). The framework's caches under
+  `%LOCALAPPDATA%` (`media_cache_root`, resident `cache_dir`) go to
+  `{data}/cache/...` when `RECOMPLAUNCHER_DATA` is set. The Vulkan pipeline
+  cache uses the SDL pref path only with `PSX_VK_PIPELINE_CACHE=1` (off).
+- `psx_last_run_report.json` and `psx_freeze_heartbeat.json` are written to
+  the working folder, which the launcher does not promise; with
+  `RECOMPLAUNCHER_DATA` set they go to `{data}/logs` instead
+  (`psx_diag_file_path`, framework). `folders.logs` names it.
+- Check (2026-12-10): kit unzipped to a new folder, the `.cmd` run from
+  another folder with the launcher's environment: progress lines, built in
+  633 s, no shortcuts, second run `progress 1 Already built` in 0 s; a fake
+  .cue and a non-.cue pick each end with `wrong-input game` and exit 3. The
+  built exe started from `%USERPROFILE%` with `--disc <cue> --no-launcher`
+  and from its own folder with no new arguments: identical frames, nothing
+  new under `%LOCALAPPDATA%\psxrecomp`, reports in `{data}/logs` only for
+  the launcher run.
+- Settings on the launcher's page: "Start in Versus" (`launcher/title_toggle`
+  in `ThrillKill\settings.toml`) and "Thrill Kill's own launcher" (Show it /
+  Skip it = `--no-launcher`; it holds netplay, so Show is the default).
+- No self-update exists to turn off: recomp-ui's toolchain update check
+  (`toolchain_update_available`) is only wired for codegen hosts, and this
+  runtime registers none.
+- Release asset names carry the system and processor
+  (`ThrillKill-<v>-windows-x64-kit.zip`): the launcher picks a download by
+  those words. Windows only; the README says Linux/Proton is untested.
+
 ## Environment (Windows)
 
 - Toolchain: RetroPorting `cmake-clang-v1` at `%USERPROFILE%\retcomm-toolchain`
