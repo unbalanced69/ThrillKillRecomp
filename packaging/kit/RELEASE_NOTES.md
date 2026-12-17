@@ -5,3 +5,7 @@
 3. Start the game with the **Thrill Kill** shortcut (kit folder, or desktop if you said yes). It opens `ThrillKill\Thrill_Kill.exe`: a tidy folder with just the game, your memory cards and settings.
 
 Git and other installs are not needed. Updating: see `START_HERE.txt` to keep your memory cards and settings.
+
+**New in 0.1.7**
+
+- The build works in folders with accented or non-English letters (for example `C:\Users\José`).
