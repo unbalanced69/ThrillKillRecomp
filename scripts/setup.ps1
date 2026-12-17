@@ -61,12 +61,6 @@ $env:RETCOMM_PYTHON = "$tc\python\python.exe"
 $env:PYTHONHOME = $null; $env:PYTHONPATH = $null; $env:PYTHONNOUSERSITE = "1"
 $env:ZLIB_ROOT = "$tc\deps"; $env:SDL3_DIR = "$tc\deps\lib\cmake\SDL3"
 $Python = "$tc\python\python.exe"
-# bash runs the framework's build scripts: Git for Windows' bash if installed,
-# else the toolchain's busybox one (release kits need no Git install).
-if (-not (Get-Command bash -ErrorAction SilentlyContinue) -and (Test-Path "$tc\busybox\bin\bash.exe")) {
-    $env:Path = "$env:Path;$tc\busybox\bin"
-}
-if (-not (Get-Command bash -ErrorAction SilentlyContinue)) { Fail "bash not found (install Git for Windows)" }
 
 $jobs = $env:JOBS
 if (-not $jobs) {
@@ -89,7 +83,15 @@ if ($env:PSXRECOMP_FRAMEWORK) {
         Run git @("-C", $Root, "submodule", "update", "--init", "--recursive")
     }
 }
-Run bash @("$Fw/tools/ci/build_emitters.sh".Replace("\", "/"), "--jobs", "$jobs")
+# The recompiler itself, as the framework's tools/ci/build_emitters.sh builds
+# it, but without bash: players may not have Git, the toolchain's busybox bash
+# cannot run that script, and Git's bash hands CMake /e/... paths when a folder
+# name starts with "~".
+$tcFwd = $tc.Replace("\", "/")
+Run "$tc\bin\cmake.exe" @("-S", "$Fw\recompiler".Replace("\", "/"), "-B", "build-recompiler", "-G", "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release", "-DPSXRECOMP_STATIC_CLI=ON",
+    "-DCMAKE_C_COMPILER=$tcFwd/bin/clang.exe", "-DCMAKE_CXX_COMPILER=$tcFwd/bin/clang++.exe")
+Run "$tc\bin\cmake.exe" @("--build", "build-recompiler", "--target", "psxrecomp-game", "psxrecomp-bios", "-j$jobs")
 
 # --- disc -----------------------------------------------------------------
 Step "Disc"

@@ -302,8 +302,9 @@ maintainer paths). Treat it as background on the framework's design.
   fixtures under `psxrecomp/runtime/tests/` are allowed).
 - Player path: `Build Thrill Kill.bat` -> `scripts/install.ps1` (finds or
   downloads the pinned cmake-clang-v1 into `toolchain\`, SHA-256 checked;
-  file picker for the `.cue`) -> `scripts/setup.ps1`. No Git needed:
-  `setup.ps1` falls back to the toolchain's busybox `bash`. The build ends by
+  file picker for the `.cue`) -> `scripts/setup.ps1`. No Git or bash
+  needed: `setup.ps1` builds the recompiler by calling CMake itself. The
+  build ends by
   running `scripts/make_play_folder.ps1` (copies the exe, `assets`, OpenBIOS,
   `game.toml`, `game_options.toml`, `mods/bundled`, `cache`,
   `overlay_toolchain`, licenses and `disc.cfg` into `ThrillKill/`; seeds but
@@ -334,7 +335,15 @@ maintainer paths). Treat it as background on the framework's design.
   files reset, build done in 8 minutes, no re-run.
 - Check: unzip a kit into a new folder and run `scripts\install.ps1 -Cue
   <cue> -NoPause` with `USERPROFILE` pointed at an empty folder and `PATH`
-  without Git (forces the download and busybox bash).
+  without Git (forces the download). `setup.ps1` adds
+  `C:\Program Files\Git` to `PATH` itself, so change that path in the kit's
+  copy too, or Git is still found.
+- Also build from a folder like `~~ Games\...` with the toolchain inside the
+  kit. 0.1.5 and earlier ran `psxrecomp/tools/ci/build_emitters.sh`, which
+  failed two ways: Git's bash does not turn `/e/...` into `E:/...` for CMake
+  when the path has `/~` in it (reported from `E:\~~ QuiverLauncher`), and
+  the busybox `bash` fallback has no arrays, so it could not run the script
+  at all without Git.
 
 ## RecompLauncher
 
