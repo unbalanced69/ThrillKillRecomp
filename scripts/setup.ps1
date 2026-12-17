@@ -15,6 +15,9 @@ param([Parameter(Mandatory = $true)][string]$Cue)
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
+# CMake writes long build commands to UTF-8 .bat files, and cmd reads those in the
+# console's code page: without this the build fails in folders with accented letters.
+try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
 
 # Known release: Thrill Kill (USA), SLUS-00752 (unreleased; the widely
 # circulated build). SLUS_007.52 is the boot loader, GAME.EXE the main
@@ -142,12 +145,13 @@ Step "AOT: GAME.EXE -> $BuildDir\cache"
 $aot = Join-Path $Root "work\aot"
 New-Item -ItemType Directory -Force $aot | Out-Null
 $rec = Join-Path $Root "build-recompiler\psxrecomp-game.exe"
-Run $Python @("-E", "-s", "$Fw\tools\aot_overlay_spike\extract_generic.py", "--game-toml", (Join-Path $Root "game.toml"),
+# -X utf8: these print paths, and -E ignores PYTHONIOENCODING / PYTHONUTF8.
+Run $Python @("-X", "utf8", "-E", "-s", "$Fw\tools\aot_overlay_spike\extract_generic.py", "--game-toml", (Join-Path $Root "game.toml"),
     "--recompiler", $rec, "--disc", $CueAbs, "--out", "$aot\disc-records.json", "--tmp", "$aot\extraction")
 $flavor = (Get-Content (Join-Path $BuildDir "psxrecomp_overlay_flavor-psx-runtime.txt") -TotalCount 1).Trim()
 # Exit code 2 = some supplementary fragment batches failed; the main shards
 # still build and the rest stays interpreted. Anything else is fatal.
-& $Python -E -s "$Fw\tools\compile_overlays.py" --captures "$aot\disc-records.json" --game-toml (Join-Path $Root "game.toml") `
+& $Python -X utf8 -E -s "$Fw\tools\compile_overlays.py" --captures "$aot\disc-records.json" --game-toml (Join-Path $Root "game.toml") `
     --recompiler $rec --runtime-include "$Fw\runtime\include" --out-dir (Join-Path $BuildDir "cache") `
     --compiler gcc --gcc "$tc\bin\clang.exe" --flavor $flavor --jobs ([math]::Max(1, [math]::Floor($jobs / 2)))
 if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 2) { Fail "compile_overlays.py exited $LASTEXITCODE" }

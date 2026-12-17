@@ -172,13 +172,16 @@ Step "Shortcuts"
 $exe = Get-ChildItem -Path (Join-Path $Root "ThrillKill") -Filter "Thrill_Kill*.exe" -File | Select-Object -First 1
 if (-not $exe) { Fail "Thrill_Kill.exe not found in the ThrillKill play folder" }
 function New-GameShortcut([string]$lnkPath) {
-    $sh = New-Object -ComObject WScript.Shell
-    $l = $sh.CreateShortcut($lnkPath)
-    $l.TargetPath = $exe.FullName
+    # Shell.Application, not WScript.Shell: that one fails on letters outside the
+    # PC's own code page. It fills in an existing (here empty) .lnk file.
+    [IO.File]::WriteAllBytes($lnkPath, [byte[]]@())
+    $dir = (New-Object -ComObject Shell.Application).NameSpace([string](Split-Path -Parent $lnkPath))
+    $l = $dir.ParseName([string](Split-Path -Leaf $lnkPath)).GetLink
+    $l.Path = $exe.FullName
     $l.WorkingDirectory = $exe.DirectoryName
-    $l.IconLocation = "$($exe.FullName),0"
+    $l.SetIconLocation($exe.FullName, 0)
     $l.Description = "Thrill Kill Recompiled"
-    $l.Save()
+    $l.Save($lnkPath)
     Write-Host "  $lnkPath"
 }
 New-GameShortcut (Join-Path $Root "Thrill Kill.lnk")
