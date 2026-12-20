@@ -49,6 +49,34 @@ Known gaps: audio not compared against a reference, saves stored beside the exe 
 bound, 3-4 players tested only with scripted input (not yet with four real
 gamepads).
 
+## Which disc you need
+
+Thrill Kill was never released, and several builds circulate. The
+[Thrill Kill wiki](https://thrillkill.fandom.com/wiki/Thrill_Kill_versions)
+lists four. Only one works with this port: the full uncensored USA build,
+serial **SLUS-00752**.
+
+| Version (wiki name) | Serial | Works? |
+|---|---|---|
+| Full Uncensored | SLUS-00752 | **Yes**: this port is built from it |
+| Full Censored | SLUS-00752 | No: its data differs, so the disc check refuses it |
+| NTSC Beta | SLUS-12345 | No: a different, earlier build |
+| PAL Beta | SLES-01337 | No: a different, earlier build |
+
+The right copy is a `.cue` with **one** `.bin` holding all 14 tracks (1 data
+track and 13 music tracks), 625,982,448 bytes. It is often named
+`pr-tku.cue` / `pr-tku.bin`. The build checks the `.bin` and stops with "not
+the known USA release" if it is any other copy. To check a copy yourself,
+run this in PowerShell (use your own path):
+
+```powershell
+(Get-FileHash -Algorithm SHA1 "C:\Games\pr-tku.bin").Hash.ToLower()
+```
+
+It must print `413bc43ac24740ff17d96a64be7d16a79b909a5a`. A copy split into
+one `.bin` per track can hold the same game but will not match; the build
+needs the single-`.bin` copy.
+
 ## Quick start: release kit (Windows 10/11 x64)
 
 The [Releases](https://github.com/unbalanced69/ThrillKillRecomp/releases)
@@ -57,8 +85,8 @@ repository it holds no game code; it builds the game from your disc without
 Git or any manual setup.
 
 1. Unzip it to a short path, for example `C:\Games\ThrillKill`.
-2. Run **Build Thrill Kill.bat** and choose your `.cue` (see the disc
-   requirements below). The first run downloads the RetroPorting toolchain
+2. Run **Build Thrill Kill.bat** and choose your `.cue` (see
+   [Which disc you need](#which-disc-you-need)). The first run downloads the RetroPorting toolchain
    (about 200 MB, checked by SHA-256) into the kit's `toolchain\` folder, then
    runs `scripts\setup.ps1`.
 3. Start the game with the **Thrill Kill** shortcut the build made (in the
@@ -89,9 +117,10 @@ The rest of this section is for building from a git checkout.
 
 ## Requirements (Windows 10/11 x64)
 
-- Your own dump of *Thrill Kill (USA)* as `.cue` + `.bin` (one BIN holding the
-  data track and 13 audio tracks; SHA-1 of the BIN
-  `413bc43ac24740ff17d96a64be7d16a79b909a5a`).
+- Your own copy of *Thrill Kill (USA)*, SLUS-00752, as `.cue` + `.bin` (one BIN
+  holding the data track and 13 audio tracks; SHA-1 of the BIN
+  `413bc43ac24740ff17d96a64be7d16a79b909a5a`). See
+  [Which disc you need](#which-disc-you-need).
 - Git for Windows: `winget install Git.Git`
 - The RetroPorting toolchain (clang, CMake, Ninja, Python, SDL3): download
   `cmake-clang-v1-windows-x64.zip` from

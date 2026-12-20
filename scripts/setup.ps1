@@ -149,11 +149,17 @@ $rec = Join-Path $Root "build-recompiler\psxrecomp-game.exe"
 Run $Python @("-X", "utf8", "-E", "-s", "$Fw\tools\aot_overlay_spike\extract_generic.py", "--game-toml", (Join-Path $Root "game.toml"),
     "--recompiler", $rec, "--disc", $CueAbs, "--out", "$aot\disc-records.json", "--tmp", "$aot\extraction")
 $flavor = (Get-Content (Join-Path $BuildDir "psxrecomp_overlay_flavor-psx-runtime.txt") -TotalCount 1).Trim()
+# GAME.EXE is one 94 MB C file: as one unit it is a single ~10-minute compile.
+# The object cache splits it into ~400 units compiled on $jobs threads and
+# keeps them for the next build; keyed by the compiler, so a new toolchain
+# never reuses old objects.
+$objKey = "clang-" + (Get-FileHash -Algorithm SHA256 "$tc\bin\clang.exe").Hash
 # Exit code 2 = some supplementary fragment batches failed; the main shards
 # still build and the rest stays interpreted. Anything else is fatal.
 & $Python -X utf8 -E -s "$Fw\tools\compile_overlays.py" --captures "$aot\disc-records.json" --game-toml (Join-Path $Root "game.toml") `
     --recompiler $rec --runtime-include "$Fw\runtime\include" --out-dir (Join-Path $BuildDir "cache") `
-    --compiler gcc --gcc "$tc\bin\clang.exe" --flavor $flavor --jobs ([math]::Max(1, [math]::Floor($jobs / 2)))
+    --compiler gcc --gcc "$tc\bin\clang.exe" --flavor $flavor --jobs $jobs `
+    --release-object-cache "$aot\objects" $objKey
 if ($LASTEXITCODE -ne 0 -and $LASTEXITCODE -ne 2) { Fail "compile_overlays.py exited $LASTEXITCODE" }
 
 # --- remember the disc so the game streams levels / XA / STR from it -----

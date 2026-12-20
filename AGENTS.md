@@ -42,7 +42,7 @@ maintainer paths). Treat it as background on the framework's design.
 | File | What |
 | --- | --- |
 | `SLUS_007.52` | boot program (SYSTEM.CNF BOOT). PS-X EXE, load 0x801A0000, entry 0x801B1F34, 0x47000 bytes. Shows the warning screen, then starts GAME.EXE. Recompiled at build time (`game.toml [game]`). |
-| `GAME.EXE` | main game. PS-X EXE, load 0x80010000, entry 0x800665E0, 0x8F800 bytes. Loaded at run time; compiled ahead of time into `build-release/cache/` by `setup.ps1` (extract_generic + compile_overlays). |
+| `GAME.EXE` | main game. PS-X EXE, load 0x80010000, entry 0x800665E0, 0x8F800 bytes. Loaded at run time; compiled ahead of time into `build-release/cache/` by `setup.ps1` (extract_generic + compile_overlays). Its C is one 94 MB file, so setup passes `--release-object-cache work/aot/objects` to split it into ~400 units compiled on all build jobs (about 2 minutes instead of 10; objects kept for the next build, keyed by clang.exe's hash). A 9000-frame scripted fight gave the same frames as the one-unit DLL. |
 | `PSXDATA/KILLS/<char>/K*.BIN` | 11 kill-move code overlays (word 0 = id, then code or a jump table; targets around 0x800EE000-0x800EF800). Interpreted today. |
 | `PSXDATA/...` | models (`.DTA`), animation (`.ROT`), cameras (`.TOD`), sound banks (`.VB/.VH`), FMV (`.STR`), stills (`.PSX`). 13 CD-DA music tracks. |
 
