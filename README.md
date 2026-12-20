@@ -2,7 +2,7 @@
 
 <a href="https://recomplauncher.com/game/thrillkillrecomp"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
-A native PC build of *Thrill Kill* (PlayStation, USA, SLUS-00752). The game's
+A native PC build of *Thrill Kill Full Uncensored* (PlayStation, USA, SLUS-00752). The game's
 MIPS executables are statically recompiled to C by
 [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) and linked
 against a runtime that stands in for the console hardware. It is an ordinary
